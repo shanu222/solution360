@@ -23,6 +23,35 @@ the code if the API is unavailable, so the site keeps working even if this servi
 | `ALLOWED_ORIGINS` | `https://www.sustainablesolution360.com,https://sustainablesolution360.com` |
 | `PUBLIC_API_URL` | the generated Railway URL, e.g. `https://rtl-admin-api-production.up.railway.app` |
 
+### Cloudflare R2 for videos and images (recommended)
+
+Add these variables to store uploads in R2 instead of the database (videos up to 2 GB):
+
+| Variable | Value |
+| --- | --- |
+| `R2_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` |
+| `R2_BUCKET` | `rtl-media` |
+| `R2_ACCESS_KEY_ID` | Access Key ID of an R2 API token with Object Read & Write on the bucket |
+| `R2_SECRET_ACCESS_KEY` | Secret Access Key of that token |
+| `R2_PUBLIC_URL` | optional public bucket URL / custom domain; signed links are used if empty |
+
+In Cloudflare → R2 → the bucket → **Settings → CORS policy**, add:
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://www.sustainablesolution360.com", "https://sustainablesolution360.com"],
+    "AllowedMethods": ["GET", "PUT", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag", "Content-Length", "Content-Range"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+The admin's browser uploads directly to R2 with a one-hour signed URL, so large videos never
+pass through the API. Files already stored in the database keep working.
+
 The admin account is created on first start only. To force the password back to
 `ADMIN_PASSWORD` (e.g. if it is forgotten), set `ADMIN_RESET_PASSWORD=true`, redeploy once,
 then delete that variable.

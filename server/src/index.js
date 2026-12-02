@@ -5,6 +5,7 @@ import multer from "multer";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { audit, migrate, query, seedAdmin } from "./db.js";
+import { r2Enabled, r2Info, readUrl, removeObject, signUpload } from "./r2.js";
 
 const PORT = Number(process.env.PORT) || 8080;
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -25,6 +26,8 @@ const MAX_IMAGE = 5 * 1024 * 1024;
 const MAX_VIDEO = Number(process.env.MAX_VIDEO_MB || 60) * 1024 * 1024;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"];
 const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+const MAX_R2_VIDEO = Number(process.env.MAX_R2_VIDEO_MB || 2048) * 1024 * 1024;
+const MAX_R2_IMAGE = 15 * 1024 * 1024;
 
 const app = express();
 app.set("trust proxy", 1);
@@ -98,9 +101,16 @@ app.get("/api/content", wrap(async (req, res) => {
 }));
 
 app.get("/api/media/:id", wrap(async (req, res) => {
-  const meta = await query("SELECT mime, size FROM media WHERE id = $1", [req.params.id]);
+  const meta = await query("SELECT mime, size, storage, r2_key FROM media WHERE id = $1", [req.params.id]);
   if (!meta.rows.length) return res.status(404).end();
-  const { mime, size } = meta.rows[0];
+  const { mime, size, storage, r2_key: r2Key } = meta.rows[0];
+  if (storage === "r2") {
+    if (!r2Enabled) return res.status(503).json({ error: "Cloud storage is not configured." });
+    // Send the browser to Cloudflare R2, which streams the file (with seeking) itself.
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    return res.redirect(302, await readUrl(r2Key));
+  }
   res.setHeader("Content-Type", mime);
   res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -203,13 +213,53 @@ app.post("/api/admin/media", requireAdmin, upload.single("file"), wrap(async (re
   return res.json({ id, url: mediaUrl(req, id), filename, size: req.file.size });
 }));
 
+app.get("/api/admin/storage", requireAdmin, (req, res) => res.json({ r2: r2Info(), limits: { imageMB: 15, videoMB: Math.round(MAX_R2_VIDEO / 1048576) } }));
+
+// Step 1 of a cloud upload: check the file and return a signed URL to PUT it to R2.
+app.post("/api/admin/uploads/sign", requireAdmin, wrap(async (req, res) => {
+  if (!r2Enabled) return res.status(400).json({ error: "Cloud storage (Cloudflare R2) is not configured." });
+  const filename = String(req.body?.filename || "file").slice(0, 200);
+  const mime = String(req.body?.contentType || "");
+  const size = Number(req.body?.size || 0);
+  const isImage = IMAGE_TYPES.includes(mime);
+  const isVideo = VIDEO_TYPES.includes(mime);
+  if (!isImage && !isVideo) return res.status(400).json({ error: "Upload an image (PNG, JPEG, WebP, GIF, SVG) or a video (MP4, WebM, MOV)." });
+  if (isImage && size > MAX_R2_IMAGE) return res.status(400).json({ error: "Images must be 15 MB or smaller." });
+  if (isVideo && size > MAX_R2_VIDEO) return res.status(400).json({ error: `Videos must be ${Math.round(MAX_R2_VIDEO / 1048576)} MB or smaller.` });
+  const id = crypto.randomUUID();
+  const safe = filename.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "").slice(-80) || "file";
+  const key = `${isVideo ? "videos" : "images"}/${id}-${safe}`;
+  const uploadUrl = await signUpload(key, mime);
+  return res.json({ id, key, uploadUrl, contentType: mime });
+}));
+
+// Step 2: after the browser has uploaded the file, record it in the media library.
+app.post("/api/admin/uploads/complete", requireAdmin, wrap(async (req, res) => {
+  const { id, key, filename, contentType, size } = req.body || {};
+  if (!id || !key || !/^(videos|images)\/[0-9a-f-]{36}-/.test(String(key)) || !String(key).startsWith(`${String(key).split("/")[0]}/${id}-`)) {
+    return res.status(400).json({ error: "Invalid upload." });
+  }
+  await query("INSERT INTO media (id, filename, mime, size, data, storage, r2_key, created_by) VALUES ($1, $2, $3, $4, NULL, 'r2', $5, $6) ON CONFLICT (id) DO NOTHING", [
+    id, String(filename || "file").slice(0, 200), String(contentType), Number(size) || 0, key, req.admin.email,
+  ]);
+  await audit(req.admin.email, "media_upload", String(filename || key));
+  return res.json({ id, url: mediaUrl(req, id) });
+}));
+
 app.get("/api/admin/media", requireAdmin, wrap(async (req, res) => {
   const { rows } = await query("SELECT id, filename, mime, size, created_at FROM media ORDER BY created_at DESC LIMIT 500");
   res.json({ items: rows.map((r) => ({ ...r, url: mediaUrl(req, r.id) })) });
 }));
 
 app.delete("/api/admin/media/:id", requireAdmin, wrap(async (req, res) => {
-  await query("DELETE FROM media WHERE id = $1", [req.params.id]);
+  const { rows } = await query("DELETE FROM media WHERE id = $1 RETURNING storage, r2_key", [req.params.id]);
+  if (rows[0]?.storage === "r2" && r2Enabled) {
+    try {
+      await removeObject(rows[0].r2_key);
+    } catch (err) {
+      console.error("[r2] delete failed:", err.message);
+    }
+  }
   await audit(req.admin.email, "media_delete", req.params.id);
   res.json({ ok: true });
 }));
@@ -238,5 +288,5 @@ app.use((err, req, res, next) => {
     console.error("[api] Database setup failed:", err.message);
     process.exit(1);
   }
-  app.listen(PORT, "0.0.0.0", () => console.log(`[api] listening on ${PORT}`));
+  app.listen(PORT, "0.0.0.0", () => console.log(`[api] listening on ${PORT}; uploads stored in ${r2Enabled ? "Cloudflare R2" : "the database"}`));
 })();
