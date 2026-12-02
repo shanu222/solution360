@@ -32,7 +32,7 @@ export const defaults = {
   pitch: clone(pitch),
   profile: {
     title: "Company & Product Portfolio",
-    tagline: "Engineering AI for climate, infrastructure and national resilience",
+    tagline: "Engineering AI for climate, infrastructure and community resilience",
     intro:
       "Resilience Technologies Labs (RTL) is a technology company based in Islamabad, incorporated with the SECP in June 2026. We build software for disaster resilience, infrastructure, water and climate, alongside education, social-impact and everyday consumer products.",
     founderNote:
