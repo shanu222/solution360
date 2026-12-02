@@ -26,8 +26,13 @@ export const pitch = {
   ],
   solution:
     "RTL builds focused, low-cost software products, from AI tools for infrastructure and disaster resilience to education and everyday consumer apps, on one shared technology platform. Each product is designed, built and published by our own team.",
-  // Real figures only: downloads, active users, revenue, partners. Leave empty until you have them.
-  metrics: [],
+  // Real figures only: downloads, active users, revenue, partners. Add downloads and revenue when available.
+  metrics: [
+    { label: "NET360 rating on Google Play", value: "4.7 / 5", note: "December 2026" },
+    { label: "Total development spend to date, self-funded", value: "~PKR 0.5M", note: "capital efficient" },
+    { label: "RAILGUARD AI, Ignite SPARK 2026 grant", value: "Shortlisted", note: "full-proposal stage" },
+    { label: "Registrations", value: "SECP · PSEB · D-U-N-S", note: "" },
+  ],
   // Market size or opportunity figures, each with its source. Leave empty to omit the slide.
   market: [],
   goToMarket: [
@@ -49,9 +54,22 @@ export const pitch = {
     { period: "2027", milestone: "Grow paid subscriptions and in-app revenue across the portfolio." },
   ],
   // The funding ask. Leave the amount empty to omit "The ask" slide.
-  askAmount: "",
-  askInstrument: "",
-  useOfFunds: [],
+  askAmount: "PKR 20 million",
+  askInstrument: "Pre-seed round (about USD 70,000), equity or SAFE, for 18 months of runway",
+  useOfFunds: [
+    { label: "Team: two developers and a growth lead", percent: "35" },
+    { label: "Marketing and user acquisition", percent: "25" },
+    { label: "Product development, cloud and app-store costs", percent: "20" },
+    { label: "Office at NSTP, NUST", percent: "15" },
+    { label: "Legal, compliance and contingency", percent: "5" },
+  ],
+  // What the round achieves (shown on "The ask" slide).
+  askMilestones: [
+    "Launch paid tiers in Price Alerts, RWH Planner and JobRadar PK alongside NET360 subscriptions.",
+    "Complete the RAILGUARD AI pilot and move to a first paid deployment.",
+    "Publish our main apps on the Apple App Store.",
+    "Reach steady monthly recurring revenue across the portfolio.",
+  ],
   // Products to feature with screenshots (names as shown on the website). Empty = first three apps.
   flagship: ["NET360 Preparation", "RAILGUARD AI", "She360 – Women Empowerment"],
   // Business model per product. "status": "In place" or "Planned".
@@ -67,7 +85,7 @@ export const pitch = {
     { product: "Neon Drift", stream: "Advertising", detail: "Free game with in-app advertising.", status: "In place" },
     { product: "Climate Resilience Challenge", stream: "Advertising", detail: "Free learning game with advertising; school and NGO partnerships planned.", status: "In place" },
     { product: "She360 – Women Empowerment", stream: "Not yet monetised", detail: "Free for users; partnerships and sponsorships with organisations working for women are planned.", status: "Planned" },
-    { product: "Infra Resilience360", stream: "Institutional licensing (B2G / B2B)", detail: "Deployments for disaster-management and infrastructure agencies.", status: "Planned" },
+    { product: "Infra Resilience360", stream: "Not yet monetised", detail: "Free public-good tool that showcases RTL's disaster-engineering capability and leads to custom and research projects.", status: "Not monetised" },
     { product: "RAILGUARD AI", stream: "Grants and R&D partnerships", detail: "Grant-funded research and pilot (Ignite SPARK 2026 shortlist); licensing to rail operators afterwards.", status: "Planned" },
     { product: "RWH Planner", stream: "Freemium (Premium tier)", detail: "Free sizing tool; paid detailed design reports for engineers and builders.", status: "Planned" },
     { product: "Meeto360", stream: "SaaS", detail: "Free tier for small classes; paid plans for schools and organisations.", status: "Planned" },
