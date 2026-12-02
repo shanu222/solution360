@@ -19,7 +19,8 @@ import { Reveal, easeOut } from "./motion/primitives";
 
 const CYCLE_MS = 6500;
 const FALLBACK_ICONS = { shield: ShieldCheck, zap: Zap, car: CarFront };
-const STAGES = Object.values(RELEASE).filter((stage) => appsByRelease(stage.id).length > 0);
+// Computed on render so apps edited in the admin panel are picked up.
+const getStages = () => Object.values(RELEASE).filter((stage) => appsByRelease(stage.id).length > 0);
 
 function AppIcon({ app, size = 40 }) {
   const FallbackIcon = FALLBACK_ICONS[app.fallbackIcon] ?? ShieldCheck;
@@ -219,7 +220,13 @@ function StoreLinks({ app }) {
   );
 }
 
-function MobileAppsShowcase({ heading = true }) {
+function MobileAppsShowcase(props) {
+  const stages = getStages();
+  if (!stages.length) return null;
+  return <MobileAppsShowcaseInner {...props} STAGES={stages} />;
+}
+
+function MobileAppsShowcaseInner({ heading = true, STAGES }) {
   const reduce = useReducedMotion();
   const [release, setRelease] = useState(STAGES[0].id);
   const apps = useMemo(() => appsByRelease(release), [release]);

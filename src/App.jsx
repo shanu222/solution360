@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 import { useLenis } from "./components/motion/SmoothScroll";
 import useTheme from "./hooks/useTheme";
+import { useContentVersion } from "./content/ContentProvider";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Home from "./pages/Home";
@@ -13,6 +14,9 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Products from "./pages/Products";
 import RefundPolicy from "./pages/RefundPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
+
+// The admin panel is loaded only when someone opens /admin.
+const Admin = lazy(() => import("./admin/Admin"));
 
 const pageTransition = {
   initial: { opacity: 0, y: 16 },
@@ -26,6 +30,7 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const lenis = useLenis();
+  const contentVersion = useContentVersion();
 
   useEffect(() => {
     setMenuOpen(false);
@@ -42,6 +47,14 @@ function App() {
     setMenuOpen(false);
   };
 
+  if (location.pathname.startsWith("/admin")) {
+    return (
+      <Suspense fallback={<div className="grid min-h-screen place-items-center text-slate-500">Loading admin…</div>}>
+        <Admin />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="min-h-screen overflow-x-clip text-slate-900 transition-colors duration-300 dark:text-slate-100">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900 focus:shadow dark:focus:bg-slate-800 dark:focus:text-slate-100">
@@ -51,7 +64,7 @@ function App() {
 
       <main id="main-content" className="relative z-10 min-h-screen w-full pb-24 pt-20 sm:pb-32">
         <AnimatePresence mode="wait" onExitComplete={resetScroll}>
-          <motion.div key={location.pathname} initial={pageTransition.initial} animate={pageTransition.animate} exit={pageTransition.exit}>
+          <motion.div key={`${location.pathname}:${contentVersion}`} initial={pageTransition.initial} animate={pageTransition.animate} exit={pageTransition.exit}>
             <Routes location={location}>
               <Route path="/" element={<Home />} />
               <Route path="/products" element={<Products />} />
@@ -67,7 +80,7 @@ function App() {
           </motion.div>
         </AnimatePresence>
       </main>
-      <Footer onNavigate={routeTo} />
+      <Footer key={contentVersion} onNavigate={routeTo} />
     </div>
   );
 }

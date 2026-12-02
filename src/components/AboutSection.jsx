@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
-import { BadgeCheck, Download, FileText } from "lucide-react";
+import { BadgeCheck, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 import { capabilities, corporateFacts } from "../data/company";
 import ClosingCTA from "./ClosingCTA";
 import { CountUp, Magnetic, Reveal, ScrollHighlight, easeOut } from "./motion/primitives";
 import PageHeader from "./PageHeader";
+import ProfileDownloadButton from "./ProfileDownloadButton";
 
 const impactTags = ["SDG 7, Clean energy", "SDG 9, Infrastructure", "SDG 11, Sustainable cities", "SDG 13, Climate action"];
 
@@ -186,18 +187,10 @@ function AboutSection() {
                 <p className="mt-1.5 max-w-[58ch] text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
                   The official Resilience Technologies Labs (SMC-Private) Limited company profile: our products, expertise, services and technology portfolio.
                 </p>
-                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">PowerPoint, 2.1 MB</p>
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">PDF, generated from our latest product list every time you download it.</p>
               </div>
             </div>
-            <a
-              href="/downloads/RTL_Company_Profile.pptx"
-              download="RTL_Company_Profile.pptx"
-              className="btn-premium inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-gradient px-6 font-medium text-white shadow-glow"
-              aria-label="Download RTL Company Profile PowerPoint presentation"
-            >
-              <Download size={17} aria-hidden="true" className="transition-transform duration-500 group-hover:translate-y-0.5" />
-              Download profile
-            </a>
+            <ProfileDownloadButton />
           </div>
         </Reveal>
       </div>
