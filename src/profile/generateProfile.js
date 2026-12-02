@@ -8,6 +8,7 @@ import { mobileApps } from "../data/mobileApps";
 import { comingSoonProducts, deploymentPlatforms, domains, getDeployments, STATUS } from "../data/portfolio";
 import { webPlatforms } from "../data/webPlatforms";
 import { profileSettings } from "../content/liveContent";
+import { groupTeam } from "../components/TeamSection";
 
 const NAVY = [12, 35, 64];
 const ACCENT = [13, 148, 136];
@@ -89,7 +90,9 @@ export async function generateCompanyProfile() {
     .filter((d) => d.applications.length);
   const allLive = liveDomains.flatMap((d) => d.applications);
   const webCount = new Set(allLive.filter((a) => getDeployments(a).web).map((a) => norm(a.name))).size;
-  const people = team.filter((p) => p && String(p.name || "").trim());
+  const teamGroups = groupTeam(team);
+  const people = teamGroups.filter((g) => g.group !== "Interns").flatMap((g) => g.members);
+  const interns = teamGroups.find((g) => g.group === "Interns")?.members || [];
 
   // Load shared images up front.
   const logo = await loadImage("/logo.png", { maxW: 500, png: true });
@@ -257,7 +260,7 @@ export async function generateCompanyProfile() {
     [String(mobileApps.length), "Mobile apps"],
     [String(webCount), "Web platforms"],
     [String(liveDomains.length), "Product areas"],
-    [String(people.length), "Team members"],
+    [String(people.length + interns.length), "Team members"],
   ];
   ensure(26);
   const bw = (CW - 9) / 4;
@@ -333,10 +336,19 @@ export async function generateCompanyProfile() {
     }
   }
 
+  if (interns.length) {
+    if (!people.length) {
+      newPage();
+      heading("Leadership and team");
+    }
+    subheading("Interns");
+    table(interns.map((p) => [p.name, p.role || "Intern", p.engagement || ""]), [CW * 0.35, CW * 0.45, CW * 0.2], { size: 9 });
+  }
+
   // ---------------- corporate information ----------------
   if (corporateFacts.length) {
     ensure(70);
-    if (!people.length) newPage();
+    if (!people.length && !interns.length) newPage();
     else y += 4;
     heading("Corporate information");
     table(corporateFacts.map((f) => [f.label, f.value]), [62, CW - 62], { size: 9.5 });

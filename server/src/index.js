@@ -20,7 +20,7 @@ if (!JWT_SECRET || JWT_SECRET.length < 32) {
 }
 
 /** Content sections the admin can edit. Anything else is rejected. */
-const CONTENT_KEYS = ["mobileApps", "webPlatforms", "portfolioDomains", "futureDomains", "comingSoonProducts", "company", "profile"];
+const CONTENT_KEYS = ["mobileApps", "webPlatforms", "portfolioDomains", "futureDomains", "comingSoonProducts", "company", "profile", "team"];
 const MAX_UPLOAD = 5 * 1024 * 1024;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"];
 
@@ -91,7 +91,7 @@ app.get("/api/content", wrap(async (req, res) => {
     content[row.key] = row.data;
     if (!updatedAt || row.updated_at > updatedAt) updatedAt = row.updated_at;
   }
-  res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=300");
+  res.setHeader("Cache-Control", "no-cache");
   res.json({ content, updatedAt });
 }));
 
