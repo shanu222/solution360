@@ -17,28 +17,29 @@ export const REVENUE_STREAMS = [
 
 export const pitch = {
   title: "Investor Presentation",
-  tagline: "Practical AI and software for a more resilient Pakistan",
+  tagline: "Practical AI and software for climate resilience, infrastructure and everyday life",
   confidentiality: "Confidential. Prepared for prospective investors and partners.",
   problem: [
-    "Pakistan faces recurring floods, heatwaves and earthquakes, yet infrastructure risk is still assessed mostly through manual inspection.",
-    "Students, women and job seekers have few affordable digital tools designed around local needs.",
+    "Floods, heatwaves and earthquakes are becoming more frequent worldwide, yet infrastructure risk is still assessed mostly through slow manual inspection.",
+    "In emerging markets, students, women and job seekers have few affordable digital tools designed around their needs.",
     "Engineering knowledge and public data rarely reach the people who make day-to-day decisions.",
   ],
   solution:
-    "RTL builds focused, low-cost software products, from AI tools for infrastructure and disaster resilience to education and everyday consumer apps, on one shared technology platform. Each product is designed, built and published by our own team.",
+    "RTL builds focused, low-cost software products, from AI tools for infrastructure and disaster resilience to education and everyday consumer apps, on one shared technology platform. We prove each product in Pakistan, a large and underserved market, and design it to work in other emerging markets with similar needs.",
   // Real figures only: downloads, active users, revenue, partners. Add downloads and revenue when available.
   metrics: [
     { label: "NET360 rating on Google Play", value: "4.7 / 5", note: "December 2026" },
-    { label: "Total development spend to date, self-funded", value: "~PKR 0.5M", note: "capital efficient" },
+    { label: "Total development spend to date, self-funded", value: "~USD 1,800", note: "about PKR 0.5 million" },
     { label: "RAILGUARD AI, Ignite SPARK 2026 grant", value: "Shortlisted", note: "full-proposal stage" },
     { label: "Registrations", value: "SECP · PSEB · D-U-N-S", note: "" },
   ],
   // Market size or opportunity figures, each with its source. Leave empty to omit the slide.
   market: [],
   goToMarket: [
-    "Organic growth through Google Play, web search and social media.",
+    "Organic, global distribution through Google Play, the App Store, web search and social media; most of our apps are in English and not tied to one country.",
     "Pilots with academic and public-sector partners, starting with RAILGUARD AI.",
     "Cross-promotion across RTL's own apps and websites.",
+    "Prove products in Pakistan first, then adapt them for other emerging markets.",
     "Custom development work for clients, which funds product development.",
   ],
   advantages: [
@@ -52,10 +53,11 @@ export const pitch = {
     { period: "Q1 2027", milestone: "Open an office at NSTP, NUST (planned)." },
     { period: "2027", milestone: "Release more of our apps on the Apple App Store." },
     { period: "2027", milestone: "Grow paid subscriptions and in-app revenue across the portfolio." },
+    { period: "2028", milestone: "Adapt proven products for other emerging markets." },
   ],
   // The funding ask. Leave the amount empty to omit "The ask" slide.
-  askAmount: "PKR 20 million",
-  askInstrument: "Pre-seed round (about USD 70,000), equity or SAFE, for 18 months of runway",
+  askAmount: "USD 70,000",
+  askInstrument: "Pre-seed round (about PKR 20 million), equity or SAFE, for 18 months of runway",
   useOfFunds: [
     { label: "Team: two developers and a growth lead", percent: "35" },
     { label: "Marketing and user acquisition", percent: "25" },
