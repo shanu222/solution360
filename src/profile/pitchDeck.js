@@ -148,8 +148,11 @@ export async function buildPitchDeck() {
     const streams = [];
     models.forEach((m) => {
       let s = streams.find((x) => x.stream === m.stream);
-      if (!s) streams.push((s = { stream: m.stream, inPlace: [], planned: [] }));
-      (m.status === "Planned" ? s.planned : s.inPlace).push(findProduct(m.product)?.name || m.product);
+      if (!s) streams.push((s = { stream: m.stream, inPlace: [], planned: [], free: [] }));
+      const nm = findProduct(m.product)?.name || m.product;
+      if (m.status === "Planned") s.planned.push(nm);
+      else if (m.status === "Not monetised") s.free.push(nm);
+      else s.inPlace.push(nm);
     });
     streams.sort((a, b) => b.inPlace.length - a.inPlace.length || b.planned.length - a.planned.length);
     const shown = streams.slice(0, 8);
@@ -162,9 +165,9 @@ export async function buildPitchDeck() {
       p.els.push(rect(x, y, cw, ch, C.white, C.rule));
       p.els.push(rect(x, y, cw, 0.06, s.inPlace.length ? C.accent : C.paleOnNavy));
       p.els.push(text(s.stream, x + 0.22, y + 0.2, cw - 0.44, 0.55, { size: 13, bold: true, color: C.navy }));
-      p.els.push(text(s.inPlace.length ? "IN PLACE" : "PLANNED", x + 0.22, y + ch - 0.36, cw - 0.44, 0.25, { size: 8, bold: true, color: s.inPlace.length ? C.accent : C.muted, charSpacing: 1 }));
-      const names = [...s.inPlace, ...s.planned.map((nm) => `${nm} (planned)`)];
-      p.els.push(text(clip(names.join(", "), 170), x + 0.22, y + 0.8, cw - 0.44, ch - 1.2, { size: 10, color: C.ink, lh: 1.3 }));
+      p.els.push(text(s.inPlace.length ? "IN PLACE" : s.planned.length ? "PLANNED" : "FREE / NOT MONETISED", x + 0.22, y + ch - 0.36, cw - 0.44, 0.25, { size: 8, bold: true, color: s.inPlace.length ? C.accent : C.muted, charSpacing: 1 }));
+      const names = [...s.inPlace, ...s.planned.map((nm) => `${nm} (planned)`), ...s.free];
+      p.els.push(text(clip(names.join(", "), 150), x + 0.22, y + 0.8, cw - 0.44, ch - 1.3, { size: 10, color: C.ink, lh: 1.3 }));
     });
   }
 
@@ -204,7 +207,7 @@ export async function buildPitchDeck() {
       metrics.slice(0, 5).forEach((m, i) => {
         const w = CW / Math.min(5, metrics.length);
         const x = MX + i * w;
-        p.els.push(text(m.value, x, 4.95, w - 0.2, 0.55, { size: 22, bold: true, color: C.navy }));
+        p.els.push(text(m.value, x, 4.95, w - 0.2, 0.55, { size: String(m.value).length > 12 ? 15 : 22, bold: true, color: C.navy }));
         p.els.push(text(m.label + (m.note ? ` (${m.note})` : ""), x, 5.55, w - 0.2, 0.55, { size: 10, color: C.muted }));
       });
     } else {
@@ -291,10 +294,15 @@ export async function buildPitchDeck() {
     p.els.push(text("WE ARE RAISING", MX + 0.4, 2.1, 3.8, 0.25, { size: 9.5, bold: true, color: MINT, charSpacing: 1 }));
     p.els.push(text(P.askAmount, MX + 0.4, 2.5, 3.9, 1.0, { size: 34, bold: true, color: C.white }));
     if (P.askInstrument) p.els.push(text(P.askInstrument, MX + 0.4, 3.6, 3.9, 1.0, { size: 13, color: C.paleOnNavy }));
+    const goals = (P.askMilestones || []).filter(Boolean);
+    if (goals.length) {
+      p.els.push(text("THIS ROUND WILL", MX + 0.4, 4.55, 3.8, 0.25, { size: 9, bold: true, color: MINT, charSpacing: 1 }));
+      p.els.push(text(goals.slice(0, 4).map((g) => `•  ${g}`).join("\n"), MX + 0.4, 4.85, 3.9, 1.55, { size: 9.5, color: C.white, lh: 1.25 }));
+    }
     const uses = (P.useOfFunds || []).filter((u) => u && u.label);
     if (uses.length) {
       p.els.push(text("USE OF FUNDS", 5.8, 1.85, 5, 0.25, { size: 9.5, bold: true, color: C.accent, charSpacing: 1 }));
-      const max = Math.max(1, ...uses.map((u) => Number(u.percent) || 0));
+      const max = 100; // bars show each share of the whole round
       uses.slice(0, 6).forEach((u, i) => {
         const y = 2.3 + i * 0.68;
         const pct = Number(u.percent) || 0;

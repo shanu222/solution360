@@ -56,7 +56,7 @@ export const mobileApps = [
     name: "Infra Resilience360",
     category: "Disaster resilience",
     release: "published",
-    summary: "Infrastructure safety and disaster engineering toolkit built for NDMA: retrofit guides, risk tools and live hazard maps.",
+    summary: "Free infrastructure safety and disaster-engineering toolkit: retrofit guides, risk calculators and live hazard maps.",
     highlights: ["Retrofit guidance", "Risk calculators", "Live earthquake map"],
     tint: "#3B74FF",
     icon: null,

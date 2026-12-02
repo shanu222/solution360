@@ -220,7 +220,7 @@ export const domains = [
         folderName: "Infra-Resilience360",
         category: "Resilience Platform",
         description:
-          "Developed for the National Disaster Management Authority (NDMA), Pakistan, Infra Resilience360 is an AI-powered infrastructure resilience platform supporting disaster risk reduction, resilient infrastructure planning, retrofit guidance, climate adaptation, geospatial intelligence, and engineering decision support across Pakistan.",
+          "Infra Resilience360 is a free infrastructure resilience platform for Pakistan, supporting disaster risk reduction, resilient infrastructure planning, retrofit guidance, climate adaptation, geospatial intelligence and engineering decision support.",
         status: STATUS.LIVE,
         href: "https://infra-resilience360-cloud.vercel.app/",
         deployments: {

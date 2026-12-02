@@ -179,7 +179,7 @@ export const pitchFields = [
       { key: "product", label: "Product", type: "text", required: true },
       { key: "stream", label: "Revenue stream", type: "select", options: REVENUE_STREAMS.map((s) => [s, s]) },
       { key: "detail", label: "How it earns", type: "textarea" },
-      { key: "status", label: "Status", type: "select", options: [["In place", "In place"], ["Planned", "Planned"]] },
+      { key: "status", label: "Status", type: "select", options: [["In place", "In place"], ["Planned", "Planned"], ["Not monetised", "Not monetised"]] },
     ],
     template: { product: "", stream: "Advertising", detail: "", status: "Planned" },
   },
@@ -224,6 +224,7 @@ export const pitchFields = [
   },
   { key: "askAmount", label: "Funding ask (e.g. PKR 25 million)", type: "text", help: "Leave empty to leave out \"The ask\" slide." },
   { key: "askInstrument", label: "Terms (e.g. seed round, equity)", type: "text" },
+  { key: "askMilestones", label: "What this round achieves (one per line)", type: "tags" },
   {
     key: "useOfFunds",
     label: "Use of funds",
