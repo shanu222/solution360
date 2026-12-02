@@ -5,6 +5,7 @@ import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import { applyContent, defaults } from "../content/liveContent";
 import { api, apiConfigured, getStorageInfo, getToken, setToken, uploadMedia } from "./api";
 import { Field, FieldGroup, inputCls } from "./Fields";
+import { prepareImage } from "./prepareImage";
 import { SECTIONS } from "./schemas";
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
@@ -233,7 +234,7 @@ function MediaLibrary() {
     setErr("");
     for (const file of files) {
       try {
-        await uploadMedia(file);
+        await uploadMedia(file.type.startsWith("video/") ? file : await prepareImage(file));
       } catch (ex) {
         setErr(`${file.name}: ${ex.message}`);
       }
@@ -250,7 +251,7 @@ function MediaLibrary() {
         </div>
         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0b2545] px-4 py-2 text-sm font-semibold text-white">
           {busy ? <Loader2 size={15} className="animate-spin" /> : <ImageIcon size={15} />} Upload images or videos
-          <input type="file" multiple accept="image/*,video/mp4,video/webm,video/quicktime" className="hidden" onChange={upload} />
+          <input type="file" multiple accept="image/*,.heic,.heif,application/pdf,.pdf,video/mp4,video/webm,video/quicktime" className="hidden" onChange={upload} />
         </label>
       </div>
       {err && <p className="mb-4 text-sm text-red-600">{err}</p>}

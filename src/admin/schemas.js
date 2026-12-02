@@ -139,7 +139,7 @@ export const teamFields = [
   { key: "group", label: "Group", type: "select", options: TEAM_GROUPS.map((g) => [g, g]), help: "Leadership appears first; Interns are listed separately." },
   { key: "engagement", label: "Engagement", type: "select", options: [["Full-time", "Full-time"], ["Part-time", "Part-time"], ["Remote", "Remote"], ["Advisor", "Advisor"], ["Consultant", "Consultant"], ["Internship", "Internship"]] },
   { key: "bio", label: "Short bio", type: "textarea", help: "One or two factual sentences." },
-  { key: "photo", label: "Photo (optional)", type: "image", help: "Square photo works best. Initials are shown if empty." },
+  { key: "photo", label: "Photo (optional)", type: "image", help: "PNG, JPG, WebP, HEIC or PDF (first page is used). Square photos work best; initials are shown if empty." },
   { key: "linkedin", label: "LinkedIn URL (optional)", type: "url" },
   {
     key: "visibility",
