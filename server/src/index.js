@@ -5,7 +5,7 @@ import multer from "multer";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { audit, migrate, query, seedAdmin } from "./db.js";
-import { r2Enabled, r2Info, readUrl, removeObject, signUpload } from "./r2.js";
+import { getObject, r2Enabled, r2Info, readUrl, removeObject, signUpload } from "./r2.js";
 
 const PORT = Number(process.env.PORT) || 8080;
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -106,9 +106,18 @@ app.get("/api/media/:id", wrap(async (req, res) => {
   const { mime, size, storage, r2_key: r2Key } = meta.rows[0];
   if (storage === "r2") {
     if (!r2Enabled) return res.status(503).json({ error: "Cloud storage is not configured." });
-    // Send the browser to Cloudflare R2, which streams the file (with seeking) itself.
-    res.setHeader("Cache-Control", "public, max-age=3600");
     res.setHeader("Access-Control-Allow-Origin", "*");
+    // Images are served through the API (same CORS headers as before), so they can be drawn
+    // into the company profile PDF/PPTX. Videos go straight to R2, which streams and seeks itself.
+    if (mime.startsWith("image/")) {
+      const body = await getObject(r2Key);
+      res.setHeader("Content-Type", mime);
+      res.setHeader("Content-Length", body.length);
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      if (mime === "image/svg+xml") res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'");
+      return res.end(body);
+    }
+    res.setHeader("Cache-Control", "public, max-age=3600");
     return res.redirect(302, await readUrl(r2Key));
   }
   res.setHeader("Content-Type", mime);
