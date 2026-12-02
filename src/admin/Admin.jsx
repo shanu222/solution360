@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import { applyContent, defaults } from "../content/liveContent";
-import { api, apiConfigured, getToken, setToken } from "./api";
+import { api, apiConfigured, getStorageInfo, getToken, setToken, uploadMedia } from "./api";
 import { Field, FieldGroup, inputCls } from "./Fields";
 import { SECTIONS } from "./schemas";
 
@@ -216,6 +216,14 @@ function MediaLibrary() {
   const [items, setItems] = useState([]);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [r2, setR2] = useState(null);
+  const [limits, setLimits] = useState(null);
+  useEffect(() => {
+    getStorageInfo().then((i) => {
+      setR2(i?.r2?.enabled ? i.r2 : null);
+      setLimits(i?.limits || null);
+    });
+  }, []);
   const load = useCallback(() => api("/api/admin/media").then((r) => setItems(r.items)).catch((e) => setErr(e.message)), []);
   useEffect(() => { load(); }, [load]);
   const upload = async (e) => {
@@ -224,10 +232,8 @@ function MediaLibrary() {
     setBusy(true);
     setErr("");
     for (const file of files) {
-      const form = new FormData();
-      form.append("file", file);
       try {
-        await api("/api/admin/media", { method: "POST", form });
+        await uploadMedia(file);
       } catch (ex) {
         setErr(`${file.name}: ${ex.message}`);
       }
@@ -240,7 +246,7 @@ function MediaLibrary() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Media library</h1>
-          <p className="text-xs text-slate-500">Images up to 5 MB, videos up to 60 MB. Copy a link and paste it into any image or video field.</p>
+          <p className="text-xs text-slate-500">{r2 ? `Stored on Cloudflare R2 (bucket “${r2.bucket}”): images up to 15 MB, videos up to ${limits?.videoMB || 2048} MB.` : "Stored in the database: images up to 5 MB, videos up to 60 MB. Add the R2 variables on Railway for larger videos."} Copy a link and paste it into any image or video field.</p>
         </div>
         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0b2545] px-4 py-2 text-sm font-semibold text-white">
           {busy ? <Loader2 size={15} className="animate-spin" /> : <ImageIcon size={15} />} Upload images or videos

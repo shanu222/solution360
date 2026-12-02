@@ -45,6 +45,10 @@ export async function migrate() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       created_by TEXT
     );
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS storage TEXT NOT NULL DEFAULT 'db';
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS r2_key TEXT;
+    ALTER TABLE media ALTER COLUMN data DROP NOT NULL;
+    ALTER TABLE media ALTER COLUMN size TYPE BIGINT;
     CREATE TABLE IF NOT EXISTS audit_log (
       id SERIAL PRIMARY KEY,
       email TEXT,

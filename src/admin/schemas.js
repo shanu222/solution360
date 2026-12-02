@@ -151,7 +151,7 @@ export const teamFields = [
 
 export const videoFields = [
   { key: "title", label: "Title", type: "text", required: true },
-  { key: "source", label: "Video", type: "video", required: true, help: "Paste a YouTube or Vimeo link (best for long videos), or upload an MP4/WebM/MOV file up to 60 MB." },
+  { key: "source", label: "Video", type: "video", required: true, help: "Upload an MP4, WebM or MOV file (stored on Cloudflare R2), or paste a YouTube or Vimeo link." },
   { key: "category", label: "Category", type: "select", options: VIDEO_CATEGORIES.map((c) => [c, c]), help: "“Team” videos also appear in the Our team section." },
   { key: "description", label: "Description", type: "textarea" },
   { key: "poster", label: "Thumbnail (optional)", type: "image", help: "YouTube thumbnails are used automatically. Recommended 1280 × 720." },

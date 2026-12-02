@@ -47,8 +47,49 @@ export async function api(path, { method = "GET", body, form } = {}) {
 
 export const apiConfigured = Boolean(API_URL);
 
-/** Uploads an image or video with progress (0–100). Resolves with { id, url }. */
-export function uploadMedia(file, onProgress = () => {}) {
+let storageInfo = null;
+/** Whether uploads go to Cloudflare R2 (asked once per session). */
+export async function getStorageInfo() {
+  if (!storageInfo) storageInfo = api("/api/admin/storage").catch(() => ({ r2: { enabled: false } }));
+  return storageInfo;
+}
+
+function putWithProgress(url, file, contentType, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("Content-Type", contentType);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.min(99, Math.round((e.loaded / e.total) * 100)));
+    xhr.onload = () =>
+      xhr.status >= 200 && xhr.status < 300
+        ? resolve()
+        : reject(new ApiError(`Cloud upload failed (${xhr.status}). Check the R2 bucket CORS settings.`, xhr.status));
+    xhr.onerror = () => reject(new ApiError("Cloud upload was blocked. Add your website to the R2 bucket's CORS policy.", 0));
+    xhr.send(file);
+  });
+}
+
+/**
+ * Uploads an image or video with progress (0–100). Resolves with { id, url }.
+ * With Cloudflare R2 configured, the file goes straight to R2; otherwise it is stored by the API.
+ */
+export async function uploadMedia(file, onProgress = () => {}) {
+  const info = await getStorageInfo();
+  if (info?.r2?.enabled) {
+    const contentType = file.type || "application/octet-stream";
+    const signed = await api("/api/admin/uploads/sign", { method: "POST", body: { filename: file.name, contentType, size: file.size } });
+    await putWithProgress(signed.uploadUrl, file, signed.contentType, onProgress);
+    const done = await api("/api/admin/uploads/complete", {
+      method: "POST",
+      body: { id: signed.id, key: signed.key, filename: file.name, contentType: signed.contentType, size: file.size },
+    });
+    onProgress(100);
+    return done;
+  }
+  return uploadToApi(file, onProgress);
+}
+
+function uploadToApi(file, onProgress = () => {}) {
   return new Promise((resolve, reject) => {
     if (!API_URL) return reject(new ApiError("The admin API is not configured.", 0));
     const xhr = new XMLHttpRequest();
