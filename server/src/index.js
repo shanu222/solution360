@@ -21,7 +21,7 @@ if (!JWT_SECRET || JWT_SECRET.length < 32) {
 }
 
 /** Content sections the admin can edit. Anything else is rejected. */
-const CONTENT_KEYS = ["mobileApps", "webPlatforms", "portfolioDomains", "futureDomains", "comingSoonProducts", "company", "profile", "team", "videos"];
+const CONTENT_KEYS = ["mobileApps", "webPlatforms", "portfolioDomains", "futureDomains", "comingSoonProducts", "company", "profile", "team", "videos", "pitch"];
 const MAX_IMAGE = 5 * 1024 * 1024;
 const MAX_VIDEO = Number(process.env.MAX_VIDEO_MB || 60) * 1024 * 1024;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"];

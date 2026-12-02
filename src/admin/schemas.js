@@ -3,6 +3,7 @@
  * and each section also has an "Advanced (JSON)" mode so any field can still be changed.
  */
 import { VIDEO_CATEGORIES } from "../data/videos";
+import { REVENUE_STREAMS } from "../data/pitch";
 const STATUS_OPTIONS = ["Live", "Development", "Internal", "Archived", "Planned"];
 
 export const mobileAppFields = [
@@ -162,6 +163,80 @@ export const videoFields = [
   { key: "id", label: "ID", type: "text", help: "Filled from the title if left empty." },
 ];
 
+export const pitchFields = [
+  { key: "title", label: "Deck title", type: "text" },
+  { key: "tagline", label: "Tagline on the cover", type: "text" },
+  { key: "confidentiality", label: "Confidentiality note", type: "text" },
+  { key: "problem", label: "The problem (one point per line)", type: "tags" },
+  { key: "solution", label: "Our solution", type: "textarea" },
+  { key: "flagship", label: "Flagship products (names, one per line)", type: "tags", help: "Up to three products featured with screenshots. Use the names shown on the website." },
+  {
+    key: "businessModels",
+    label: "Business model by product",
+    type: "list",
+    itemTitle: "product",
+    fields: [
+      { key: "product", label: "Product", type: "text", required: true },
+      { key: "stream", label: "Revenue stream", type: "select", options: REVENUE_STREAMS.map((s) => [s, s]) },
+      { key: "detail", label: "How it earns", type: "textarea" },
+      { key: "status", label: "Status", type: "select", options: [["In place", "In place"], ["Planned", "Planned"]] },
+    ],
+    template: { product: "", stream: "Advertising", detail: "", status: "Planned" },
+  },
+  {
+    key: "metrics",
+    label: "Key metrics (real figures only)",
+    type: "list",
+    itemTitle: "label",
+    help: "e.g. downloads, monthly active users, paying subscribers, revenue. Shown on the Traction slide.",
+    fields: [
+      { key: "label", label: "Metric", type: "text", required: true },
+      { key: "value", label: "Value", type: "text", required: true },
+      { key: "note", label: "Note (e.g. as of Dec 2026)", type: "text" },
+    ],
+    template: { label: "", value: "", note: "" },
+  },
+  {
+    key: "market",
+    label: "Market opportunity (with sources)",
+    type: "list",
+    itemTitle: "label",
+    help: "The Market slide only appears when you add figures here.",
+    fields: [
+      { key: "value", label: "Figure", type: "text", required: true },
+      { key: "label", label: "What it measures", type: "text", required: true },
+      { key: "source", label: "Source", type: "text" },
+    ],
+    template: { value: "", label: "", source: "" },
+  },
+  { key: "goToMarket", label: "Go-to-market (one point per line)", type: "tags" },
+  { key: "advantages", label: "Competitive advantage (one point per line)", type: "tags" },
+  {
+    key: "roadmap",
+    label: "Roadmap",
+    type: "list",
+    itemTitle: "milestone",
+    fields: [
+      { key: "period", label: "When", type: "text" },
+      { key: "milestone", label: "Milestone", type: "textarea", required: true },
+    ],
+    template: { period: "", milestone: "" },
+  },
+  { key: "askAmount", label: "Funding ask (e.g. PKR 25 million)", type: "text", help: "Leave empty to leave out \"The ask\" slide." },
+  { key: "askInstrument", label: "Terms (e.g. seed round, equity)", type: "text" },
+  {
+    key: "useOfFunds",
+    label: "Use of funds",
+    type: "list",
+    itemTitle: "label",
+    fields: [
+      { key: "label", label: "Use", type: "text", required: true },
+      { key: "percent", label: "Share (%)", type: "text" },
+    ],
+    template: { label: "", percent: "" },
+  },
+];
+
 export const SECTIONS = [
   { key: "mobileApps", title: "Mobile apps", kind: "list", fields: mobileAppFields, itemTitle: "name", template: { name: "New app", release: "published", highlights: [], screens: [], links: {} } },
   { key: "webPlatforms", title: "Web platforms", kind: "list", fields: webPlatformFields, itemTitle: "name", template: { name: "New platform", summary: "", url: "https://" } },
@@ -170,5 +245,6 @@ export const SECTIONS = [
   { key: "videos", title: "Videos", kind: "list", fields: videoFields, itemTitle: "title", template: { title: "", source: "", category: "Product", description: "", poster: null, featured: false, published: true } },
   { key: "team", title: "Team", kind: "list", fields: teamFields, itemTitle: "name", template: { name: "", role: "", group: "Team", engagement: "Part-time", bio: "", photo: null, linkedin: "", visibility: "both" } },
   { key: "company", title: "Company & contact", kind: "object", fields: companyFields },
+  { key: "pitch", title: "Investor deck", kind: "object", fields: pitchFields },
   { key: "profile", title: "Profile PDF", kind: "object", fields: profileFields },
 ];

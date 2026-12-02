@@ -4,7 +4,7 @@
  */
 import { buildProfileDeck, H, W } from "./profileDeck";
 
-const FILE = (year, ext) => `Resilience_Technologies_Labs_Company_Profile_${year}.${ext}`;
+const FILE = (year, ext, name = "Company_Profile") => `Resilience_Technologies_Labs_${name}_${year}.${ext}`;
 const rgb = (hex) => [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
 
 // The PDF's built-in fonts cover Latin-1 only.
@@ -15,7 +15,7 @@ const pdfSafe = (s) =>
     .replace(/…/g, "...")
     .replace(/[^\x20-\x7E -ÿ–—•·\n]/g, "");
 
-async function renderPdf({ pages, year }) {
+async function renderPdf({ pages, year, fileName = "Company_Profile", title = "Company Profile" }) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "in", format: [W, H], orientation: "landscape", compress: true });
   pages.forEach((page, idx) => {
@@ -62,17 +62,17 @@ async function renderPdf({ pages, year }) {
       }
     }
   });
-  doc.setProperties({ title: "Resilience Technologies Labs - Company Profile", author: "Resilience Technologies Labs (SMC-Private) Limited", subject: "Company profile" });
-  doc.save(FILE(year, "pdf"));
+  doc.setProperties({ title: `Resilience Technologies Labs - ${title}`, author: "Resilience Technologies Labs (SMC-Private) Limited", subject: title });
+  doc.save(FILE(year, "pdf", fileName));
 }
 
-async function renderPptx({ pages, year }) {
+async function renderPptx({ pages, year, fileName = "Company_Profile", title = "Company Profile" }) {
   const { default: PptxGenJS } = await import("pptxgenjs");
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 in
   pptx.author = "Resilience Technologies Labs";
   pptx.company = "Resilience Technologies Labs (SMC-Private) Limited";
-  pptx.title = "Company Profile";
+  pptx.title = title;
   for (const page of pages) {
     const slide = pptx.addSlide();
     for (const el of page.els) {
@@ -111,7 +111,7 @@ async function renderPptx({ pages, year }) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = FILE(year, "pptx");
+  a.download = FILE(year, "pptx", fileName);
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -120,6 +120,14 @@ async function renderPptx({ pages, year }) {
 
 export async function generateCompanyProfile({ format = "pdf" } = {}) {
   const deck = await buildProfileDeck();
+  if (format === "pptx") return renderPptx(deck);
+  return renderPdf(deck);
+}
+
+/** Investor pitch deck (admin only), built from the same live data plus the "Investor deck" section. */
+export async function generatePitchDeck({ format = "pdf" } = {}) {
+  const { buildPitchDeck } = await import("./pitchDeck");
+  const deck = { ...(await buildPitchDeck()), fileName: "Investor_Pitch_Deck", title: "Investor Presentation" };
   if (format === "pptx") return renderPptx(deck);
   return renderPdf(deck);
 }
