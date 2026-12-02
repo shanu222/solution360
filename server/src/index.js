@@ -20,9 +20,11 @@ if (!JWT_SECRET || JWT_SECRET.length < 32) {
 }
 
 /** Content sections the admin can edit. Anything else is rejected. */
-const CONTENT_KEYS = ["mobileApps", "webPlatforms", "portfolioDomains", "futureDomains", "comingSoonProducts", "company", "profile", "team"];
-const MAX_UPLOAD = 5 * 1024 * 1024;
+const CONTENT_KEYS = ["mobileApps", "webPlatforms", "portfolioDomains", "futureDomains", "comingSoonProducts", "company", "profile", "team", "videos"];
+const MAX_IMAGE = 5 * 1024 * 1024;
+const MAX_VIDEO = Number(process.env.MAX_VIDEO_MB || 60) * 1024 * 1024;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"];
+const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 
 const app = express();
 app.set("trust proxy", 1);
@@ -96,12 +98,33 @@ app.get("/api/content", wrap(async (req, res) => {
 }));
 
 app.get("/api/media/:id", wrap(async (req, res) => {
-  const { rows } = await query("SELECT mime, data FROM media WHERE id = $1", [req.params.id]);
-  if (!rows.length) return res.status(404).end();
-  res.setHeader("Content-Type", rows[0].mime);
+  const meta = await query("SELECT mime, size FROM media WHERE id = $1", [req.params.id]);
+  if (!meta.rows.length) return res.status(404).end();
+  const { mime, size } = meta.rows[0];
+  res.setHeader("Content-Type", mime);
   res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
   res.setHeader("Access-Control-Allow-Origin", "*");
-  if (rows[0].mime === "image/svg+xml") res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'");
+  res.setHeader("Accept-Ranges", "bytes");
+  if (mime === "image/svg+xml") res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'");
+
+  // Byte ranges let browsers seek in videos and start playing before the whole file arrives.
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.get("range") || "");
+  if (range && (range[1] || range[2])) {
+    let start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    let end = range[1] && range[2] ? Number(range[2]) : size - 1;
+    end = Math.min(end, size - 1, start + 4 * 1024 * 1024 - 1); // at most 4 MB per request
+    if (start >= size || start > end) {
+      res.setHeader("Content-Range", `bytes */${size}`);
+      return res.status(416).end();
+    }
+    const { rows } = await query("SELECT substring(data FROM $2 FOR $3) AS chunk FROM media WHERE id = $1", [req.params.id, start + 1, end - start + 1]);
+    res.status(206);
+    res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+    res.setHeader("Content-Length", rows[0].chunk.length);
+    return res.end(rows[0].chunk);
+  }
+  const { rows } = await query("SELECT data FROM media WHERE id = $1", [req.params.id]);
+  res.setHeader("Content-Length", rows[0].data.length);
   return res.end(rows[0].data);
 }));
 
@@ -163,11 +186,14 @@ app.delete("/api/admin/content/:key", requireAdmin, wrap(async (req, res) => {
 }));
 
 // ---------- media ----------
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD, files: 1 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: Math.max(MAX_IMAGE, MAX_VIDEO), files: 1 } });
 
 app.post("/api/admin/media", requireAdmin, upload.single("file"), wrap(async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No file received." });
-  if (!IMAGE_TYPES.includes(req.file.mimetype)) return res.status(400).json({ error: "Only PNG, JPEG, WebP, GIF or SVG images are allowed." });
+  const isImage = IMAGE_TYPES.includes(req.file.mimetype);
+  const isVideo = VIDEO_TYPES.includes(req.file.mimetype);
+  if (!isImage && !isVideo) return res.status(400).json({ error: "Upload an image (PNG, JPEG, WebP, GIF, SVG) or a video (MP4, WebM, MOV)." });
+  if (isImage && req.file.size > MAX_IMAGE) return res.status(400).json({ error: "Images must be 5 MB or smaller." });
   const id = crypto.randomUUID();
   const filename = String(req.file.originalname || "image").slice(0, 200);
   await query("INSERT INTO media (id, filename, mime, size, data, created_by) VALUES ($1, $2, $3, $4, $5, $6)", [
@@ -198,7 +224,7 @@ app.use((req, res) => res.status(404).json({ error: "Not found" }));
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
-    return res.status(400).json({ error: err.code === "LIMIT_FILE_SIZE" ? "Images must be 5 MB or smaller." : err.message });
+    return res.status(400).json({ error: err.code === "LIMIT_FILE_SIZE" ? `Videos must be ${Math.round(MAX_VIDEO / 1048576)} MB or smaller. For longer videos, upload to YouTube and paste the link.` : err.message });
   }
   console.error("[api]", err);
   return res.status(500).json({ error: "Something went wrong on the server." });

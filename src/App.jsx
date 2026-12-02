@@ -14,6 +14,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Products from "./pages/Products";
 import RefundPolicy from "./pages/RefundPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
+import Videos from "./pages/Videos";
 
 // The admin panel is loaded only when someone opens /admin.
 const Admin = lazy(() => import("./admin/Admin"));
@@ -71,6 +72,7 @@ function App() {
               <Route path="/who-we-are" element={<About />} />
               <Route path="/about" element={<Navigate to="/who-we-are" replace />} />
               <Route path="/how-it-works" element={<HowItWorksPage />} />
+              <Route path="/videos" element={<Videos />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/refund-policy" element={<RefundPolicy />} />

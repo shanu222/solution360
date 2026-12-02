@@ -2,6 +2,7 @@
  * Field definitions for every editable section. The admin forms are generated from these,
  * and each section also has an "Advanced (JSON)" mode so any field can still be changed.
  */
+import { VIDEO_CATEGORIES } from "../data/videos";
 const STATUS_OPTIONS = ["Live", "Development", "Internal", "Archived", "Planned"];
 
 export const mobileAppFields = [
@@ -140,7 +141,25 @@ export const teamFields = [
   { key: "bio", label: "Short bio", type: "textarea", help: "One or two factual sentences." },
   { key: "photo", label: "Photo (optional)", type: "image", help: "Square photo works best. Initials are shown if empty." },
   { key: "linkedin", label: "LinkedIn URL (optional)", type: "url" },
-  { key: "showOnWebsite", label: "Show on the website and in the company profile", type: "checkbox" },
+  {
+    key: "visibility",
+    label: "Where to show",
+    type: "select",
+    options: [["both", "Website and company profile"], ["website", "Website only"], ["profile", "Company profile only"], ["hidden", "Hidden (keep but don't show)"]],
+  },
+];
+
+export const videoFields = [
+  { key: "title", label: "Title", type: "text", required: true },
+  { key: "source", label: "Video", type: "video", required: true, help: "Paste a YouTube or Vimeo link (best for long videos), or upload an MP4/WebM/MOV file up to 60 MB." },
+  { key: "category", label: "Category", type: "select", options: VIDEO_CATEGORIES.map((c) => [c, c]), help: "“Team” videos also appear in the Our team section." },
+  { key: "description", label: "Description", type: "textarea" },
+  { key: "poster", label: "Thumbnail (optional)", type: "image", help: "YouTube thumbnails are used automatically. Recommended 1280 × 720." },
+  { key: "duration", label: "Duration (optional)", type: "text", help: "e.g. 2:45" },
+  { key: "date", label: "Date (optional)", type: "text", help: "e.g. December 2026" },
+  { key: "featured", label: "Feature this video (shown first on the Videos page and home page)", type: "checkbox" },
+  { key: "published", label: "Published (untick to keep as a draft)", type: "checkbox" },
+  { key: "id", label: "ID", type: "text", help: "Filled from the title if left empty." },
 ];
 
 export const SECTIONS = [
@@ -148,7 +167,8 @@ export const SECTIONS = [
   { key: "webPlatforms", title: "Web platforms", kind: "list", fields: webPlatformFields, itemTitle: "name", template: { name: "New platform", summary: "", url: "https://" } },
   { key: "portfolioDomains", title: "Portfolio domains", kind: "list", fields: domainFields, itemTitle: "name", template: { name: "New domain", applications: [] } },
   { key: "comingSoonProducts", title: "Planned products", kind: "list", fields: comingSoonFields, itemTitle: "name", template: { name: "New planned product", status: "Planned", sdgs: [] } },
-  { key: "team", title: "Team", kind: "list", fields: teamFields, itemTitle: "name", template: { name: "", role: "", group: "Team", engagement: "Part-time", bio: "", photo: null, linkedin: "", showOnWebsite: true } },
+  { key: "videos", title: "Videos", kind: "list", fields: videoFields, itemTitle: "title", template: { title: "", source: "", category: "Product", description: "", poster: null, featured: false, published: true } },
+  { key: "team", title: "Team", kind: "list", fields: teamFields, itemTitle: "name", template: { name: "", role: "", group: "Team", engagement: "Part-time", bio: "", photo: null, linkedin: "", visibility: "both" } },
   { key: "company", title: "Company & contact", kind: "object", fields: companyFields },
   { key: "profile", title: "Profile PDF", kind: "object", fields: profileFields },
 ];

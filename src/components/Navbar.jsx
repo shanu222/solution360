@@ -5,10 +5,12 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { useLenis } from "./motion/SmoothScroll";
 import { Magnetic, easeOut } from "./motion/primitives";
 import SocialIcons from "./SocialIcons";
+import { publishedVideos } from "./videos/videoUtils";
 
-const navItems = [
+const baseNavItems = [
   { path: "/", label: "Home" },
   { path: "/products", label: "Products" },
+  { path: "/videos", label: "Videos", needsVideos: true },
   { path: "/who-we-are", label: "Who we are" },
   { path: "/how-it-works", label: "How it works" },
   { path: "/contact", label: "Contact" },
@@ -39,6 +41,9 @@ function ThemeButton({ theme, onToggleTheme, size = 18 }) {
 }
 
 function Navbar({ menuOpen, setMenuOpen, onNavigate, theme, onToggleTheme }) {
+  // "Videos" appears only once at least one video is published in the admin panel.
+  const hasVideos = publishedVideos().length > 0;
+  const navItems = baseNavItems.filter((item) => !item.needsVideos || hasVideos);
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
   const [hidden, setHidden] = useState(false);
