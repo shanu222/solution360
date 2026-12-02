@@ -101,7 +101,13 @@ function Login({ onDone }) {
 
 // ---------------- section editor ----------------
 function SectionEditor({ section, stored, onSaved }) {
-  const initial = useMemo(() => clone(stored?.data ?? defaults[section.key]), [stored, section.key]);
+  const initial = useMemo(() => {
+    const base = clone(defaults[section.key]);
+    const saved = clone(stored?.data);
+    // Object sections: keep built-in fields that were added after this section was last saved.
+    if (section.kind === "object" && saved && typeof saved === "object" && !Array.isArray(saved)) return { ...base, ...saved };
+    return saved ?? base;
+  }, [stored, section.key, section.kind]);
   const [draft, setDraft] = useState(initial);
   const [json, setJson] = useState(false);
   const [jsonText, setJsonText] = useState("");
@@ -161,8 +167,8 @@ function SectionEditor({ section, stored, onSaved }) {
 
   return (
     <div>
-      <div className="sticky top-0 z-10 -mx-6 mb-6 flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/95 px-6 py-3 backdrop-blur">
-        <div className="mr-auto">
+      <div className="sticky top-[49px] z-10 -mx-4 mb-6 flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:top-0">
+        <div className="mr-auto w-full min-w-0 sm:w-auto">
           <h1 className="text-xl font-bold text-slate-900">{section.title}</h1>
           <p className="text-xs text-slate-500">
             {stored ? `Edited ${new Date(stored.updated_at).toLocaleString()} by ${stored.updated_by || "admin"}` : "Showing the content built into the website. Saving creates an editable copy."}
@@ -227,7 +233,7 @@ function MediaLibrary() {
   };
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Media library</h1>
           <p className="text-xs text-slate-500">Images up to 5 MB. Copy a link and paste it into any image field.</p>
@@ -333,7 +339,7 @@ function Overview({ stored, onOpen }) {
       <h2 className="mb-3 mt-8 text-sm font-bold uppercase tracking-wide text-slate-500">Recent activity</h2>
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         {audit.slice(0, 15).map((a, i) => (
-          <div key={i} className="flex justify-between border-b border-slate-100 px-4 py-2 text-sm last:border-0">
+          <div key={i} className="flex flex-col gap-0.5 border-b border-slate-100 px-4 py-2 text-sm last:border-0 sm:flex-row sm:justify-between">
             <span className="text-slate-700">{a.action.replace(/_/g, " ")} {a.target && <b className="font-semibold">{a.target}</b>}</span>
             <span className="text-xs text-slate-500">{new Date(a.at).toLocaleString()}</span>
           </div>
@@ -415,13 +421,14 @@ export default function Admin() {
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 bg-[#0b2545] px-3 py-2 md:hidden">
+        <div className="sticky top-0 z-20 flex h-[49px] items-center gap-2 overflow-x-auto border-b border-white/10 bg-[#0b2545] px-3 md:hidden">
+          <img src="/logo.png" alt="" className="h-7 w-7 shrink-0" />
           {nav.map(({ key, title }) => (
             <button key={key} type="button" onClick={() => setTab(key)} className={`shrink-0 rounded-md px-2.5 py-1 text-xs ${tab === key ? "bg-white text-[#0b2545]" : "text-white"}`}>{title}</button>
           ))}
           <button type="button" onClick={() => { setToken(null); setEmail(null); }} className="shrink-0 rounded-md px-2.5 py-1 text-xs text-white">Sign out</button>
         </div>
-        <main className="mx-auto max-w-5xl px-6 py-6">
+        <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
           {loadErr && <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{loadErr}</div>}
           {tab === "overview" && <Overview stored={stored} onOpen={setTab} />}
           {section && <SectionEditor key={section.key} section={section} stored={stored[section.key]} onSaved={load} />}

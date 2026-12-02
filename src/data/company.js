@@ -69,3 +69,47 @@ export const contact = {
   github: "https://github.com/shanu222",
   instagram: "https://www.instagram.com/resilience_technologies_labs?igsh=MTMxM243ODBwbGFlNQ%3D%3D&utm_source=qr",
 };
+
+// People shown in the downloadable company profile. Editable in Admin → Company & contact.
+export const team = [
+  {
+    name: "Shahnawaz",
+    role: "Founder & Chief Executive Officer",
+    engagement: "Full-time",
+    bio: "Civil engineer (B.E., NUST, 2022) with three years as a structural engineer in construction. Leads RTL's product strategy, engineering and AI development, and builds most of the company's software himself.",
+    photo: null,
+    linkedin: "https://www.linkedin.com/in/shahnawaz-2b9025130",
+  },
+  {
+    name: "Touqeer",
+    role: "Structural Engineer",
+    engagement: "Part-time",
+    bio: "Provides structural and infrastructure engineering input for RTL's resilience products, including bridge, building and railway-safety work.",
+    photo: null,
+    linkedin: "",
+  },
+  {
+    name: "Asma Tariq",
+    role: "Research Associate & She360 Support",
+    engagement: "Part-time",
+    bio: "Supports research and documentation, and handles user and partner enquiries for the She360 platform.",
+    photo: null,
+    linkedin: "",
+  },
+  {
+    name: "Amina Tariq",
+    role: "Research Associate",
+    engagement: "Part-time",
+    bio: "Supports research, data collection and documentation for RTL's products and proposals.",
+    photo: null,
+    linkedin: "",
+  },
+  {
+    name: "Maryam Batool",
+    role: "Social Media Manager",
+    engagement: "Part-time",
+    bio: "Manages RTL's social media presence and the content calendars for its products.",
+    photo: null,
+    linkedin: "",
+  },
+];

@@ -64,8 +64,8 @@ function ListEditor({ items, onChange, fields, itemTitle = "name", template = {}
     <div className="space-y-2">
       {list.map((item, i) => (
         <div key={i} className="rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center gap-2 px-3 py-2">
-            <button type="button" className="flex flex-1 items-center gap-2 text-left text-sm font-semibold text-slate-800" onClick={() => setOpen(open === i ? null : i)}>
+          <div className="flex flex-wrap items-center gap-2 px-3 py-2">
+            <button type="button" className="flex min-w-0 flex-1 basis-full items-center gap-2 text-left text-sm font-semibold text-slate-800 sm:basis-auto" onClick={() => setOpen(open === i ? null : i)}>
               {open === i ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
               <span className="truncate">{String(item?.[itemTitle] || `Item ${i + 1}`)}</span>
               {item?.status && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">{item.status}</span>}
@@ -77,7 +77,7 @@ function ListEditor({ items, onChange, fields, itemTitle = "name", template = {}
             <button type="button" className={`${btnSm} text-red-600`} onClick={() => remove(i)} title="Remove"><Trash2 size={13} /></button>
           </div>
           {open === i && (
-            <div className="border-t border-slate-100 p-4">
+            <div className="border-t border-slate-100 p-3 sm:p-4">
               <FieldGroup fields={fields} value={item || {}} onChange={(v) => update(i, v)} />
             </div>
           )}
