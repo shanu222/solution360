@@ -44,3 +44,13 @@ No build step is required for this version.
 - App serves on port `8080` using `serve`.
 - `railway.json` includes start command, healthcheck path, and restart policy.
   
+## Admin panel and live company profile
+
+- `/admin` is the admin panel. It edits mobile apps, web platforms, portfolio products,
+  planned products, company and contact details, and the company profile settings, with an
+  image library and an "Advanced (JSON)" mode for any field.
+- The backend lives in [`server/`](server/README.md) and runs on Railway with PostgreSQL.
+- The website needs `VITE_API_URL` (the Railway API URL). Without it the site simply uses the
+  content built into `src/data/`.
+- "Download profile (PDF)" on the Who we are page builds the company profile in the browser
+  from the current content, so new apps, platforms and links are always included.
