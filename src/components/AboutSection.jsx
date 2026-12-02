@@ -6,6 +6,7 @@ import ClosingCTA from "./ClosingCTA";
 import { CountUp, Magnetic, Reveal, ScrollHighlight, easeOut } from "./motion/primitives";
 import PageHeader from "./PageHeader";
 import ProfileDownloadButton from "./ProfileDownloadButton";
+import TeamSection from "./TeamSection";
 
 const impactTags = ["SDG 7, Clean energy", "SDG 9, Infrastructure", "SDG 11, Sustainable cities", "SDG 13, Climate action"];
 
@@ -143,6 +144,8 @@ function AboutSection() {
           </Reveal>
         </div>
       </div>
+
+      <TeamSection />
 
       {/* Corporate identity */}
       <div id="corporate-information" className="scroll-mt-28 px-5 sm:px-6">

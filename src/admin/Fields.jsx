@@ -69,6 +69,9 @@ function ListEditor({ items, onChange, fields, itemTitle = "name", template = {}
               {open === i ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
               <span className="truncate">{String(item?.[itemTitle] || `Item ${i + 1}`)}</span>
               {item?.status && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">{item.status}</span>}
+              {item?.role && <span className="hidden truncate text-xs font-normal text-slate-500 sm:inline">{item.role}</span>}
+              {item?.group && <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[11px] font-medium text-sky-700">{item.group}</span>}
+              {item?.showOnWebsite === false && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700">hidden</span>}
               {item?.release && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">{item.release}</span>}
             </button>
             <button type="button" className={btnSm} onClick={() => move(i, -1)} disabled={i === 0} title="Move up"><ArrowUp size={13} /></button>
@@ -109,6 +112,19 @@ export function Field({ field, value, onChange }) {
         ))}
       </select>
     );
+  if (type === "suggest") {
+    const listId = `dl-${field.key}`;
+    return (
+      <>
+        <input className={inputCls} list={listId} value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder="Start typing or choose…" />
+        <datalist id={listId}>
+          {field.options.map((o) => (
+            <option key={o} value={o} />
+          ))}
+        </datalist>
+      </>
+    );
+  }
   if (type === "checkbox")
     return (
       <label className="inline-flex items-center gap-2 text-sm text-slate-700">

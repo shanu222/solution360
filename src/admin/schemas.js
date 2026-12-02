@@ -83,21 +83,7 @@ export const companyFields = [
   },
   { key: "corporateFacts", label: "Corporate facts", type: "list", itemTitle: "label", fields: [{ key: "label", label: "Label", type: "text" }, { key: "value", label: "Value", type: "text" }], template: { label: "New fact", value: "" } },
   { key: "capabilities", label: "Capabilities", type: "tags", help: "One per line. Shown in the scrolling band and the profile." },
-  {
-    key: "team",
-    label: "Team members (shown in the company profile)",
-    type: "list",
-    itemTitle: "name",
-    fields: [
-      { key: "name", label: "Name", type: "text", required: true },
-      { key: "role", label: "Role / title", type: "text" },
-      { key: "engagement", label: "Engagement", type: "select", options: [["Full-time", "Full-time"], ["Part-time", "Part-time"], ["Advisor", "Advisor"], ["Consultant", "Consultant"], ["Intern", "Intern"]] },
-      { key: "bio", label: "Short bio", type: "textarea", help: "One or two factual sentences." },
-      { key: "photo", label: "Photo (optional)", type: "image", help: "Square photo works best. Initials are shown if empty." },
-      { key: "linkedin", label: "LinkedIn URL (optional)", type: "url" },
-    ],
-    template: { name: "", role: "", engagement: "Part-time", bio: "", photo: null, linkedin: "" },
-  },
+
 ];
 
 export const profileFields = [
@@ -110,11 +96,59 @@ export const profileFields = [
   { key: "includePlannedProducts", label: "Include planned products (roadmap) in the PDF", type: "checkbox" },
 ];
 
+export const TEAM_GROUPS = ["Leadership", "Team", "Advisors", "Interns"];
+
+export const POSITION_SUGGESTIONS = [
+  "Founder & Chief Executive Officer",
+  "Chief Executive Officer",
+  "Co-Founder",
+  "Chief Technology Officer",
+  "Chief Operating Officer",
+  "Director",
+  "Project Manager",
+  "Product Manager",
+  "Software Engineer",
+  "Full-Stack Developer",
+  "Frontend Developer",
+  "Backend Developer",
+  "Mobile App Developer",
+  "AI / Machine Learning Engineer",
+  "Data Analyst",
+  "UI/UX Designer",
+  "Graphic Designer",
+  "Structural Engineer",
+  "Civil Engineer",
+  "GIS Specialist",
+  "Research Associate",
+  "Research Assistant",
+  "Social Media Manager",
+  "Marketing Manager",
+  "Business Development Manager",
+  "Content Writer",
+  "Video Editor",
+  "Software Development Intern",
+  "AI Intern",
+  "Marketing Intern",
+  "Research Intern",
+];
+
+export const teamFields = [
+  { key: "name", label: "Full name", type: "text", required: true },
+  { key: "role", label: "Position", type: "suggest", options: POSITION_SUGGESTIONS, required: true, help: "Pick from the list or type any title." },
+  { key: "group", label: "Group", type: "select", options: TEAM_GROUPS.map((g) => [g, g]), help: "Leadership appears first; Interns are listed separately." },
+  { key: "engagement", label: "Engagement", type: "select", options: [["Full-time", "Full-time"], ["Part-time", "Part-time"], ["Remote", "Remote"], ["Advisor", "Advisor"], ["Consultant", "Consultant"], ["Internship", "Internship"]] },
+  { key: "bio", label: "Short bio", type: "textarea", help: "One or two factual sentences." },
+  { key: "photo", label: "Photo (optional)", type: "image", help: "Square photo works best. Initials are shown if empty." },
+  { key: "linkedin", label: "LinkedIn URL (optional)", type: "url" },
+  { key: "showOnWebsite", label: "Show on the website and in the company profile", type: "checkbox" },
+];
+
 export const SECTIONS = [
   { key: "mobileApps", title: "Mobile apps", kind: "list", fields: mobileAppFields, itemTitle: "name", template: { name: "New app", release: "published", highlights: [], screens: [], links: {} } },
   { key: "webPlatforms", title: "Web platforms", kind: "list", fields: webPlatformFields, itemTitle: "name", template: { name: "New platform", summary: "", url: "https://" } },
   { key: "portfolioDomains", title: "Portfolio domains", kind: "list", fields: domainFields, itemTitle: "name", template: { name: "New domain", applications: [] } },
   { key: "comingSoonProducts", title: "Planned products", kind: "list", fields: comingSoonFields, itemTitle: "name", template: { name: "New planned product", status: "Planned", sdgs: [] } },
+  { key: "team", title: "Team", kind: "list", fields: teamFields, itemTitle: "name", template: { name: "", role: "", group: "Team", engagement: "Part-time", bio: "", photo: null, linkedin: "", showOnWebsite: true } },
   { key: "company", title: "Company & contact", kind: "object", fields: companyFields },
   { key: "profile", title: "Profile PDF", kind: "object", fields: profileFields },
 ];

@@ -24,7 +24,8 @@ export const defaults = {
   portfolioDomains: clone(domains),
   futureDomains: clone(futureDomains),
   comingSoonProducts: clone(comingSoonProducts),
-  company: { contact: clone(contact), corporateFacts: clone(corporateFacts), capabilities: clone(capabilities), team: clone(team) },
+  company: { contact: clone(contact), corporateFacts: clone(corporateFacts), capabilities: clone(capabilities) },
+  team: clone(team),
   profile: {
     title: "Company & Product Portfolio",
     tagline: "Engineering AI for climate, infrastructure and national resilience",
@@ -64,7 +65,8 @@ export function applyContent(content) {
     replaceObject(contact, { ...defaults.company.contact, ...(company.contact || {}) });
     replaceArray(corporateFacts, company.corporateFacts || defaults.company.corporateFacts);
     replaceArray(capabilities, company.capabilities || defaults.company.capabilities);
-    replaceArray(team, company.team || defaults.company.team);
+    // Team has its own section; older saves kept it inside "company".
+    replaceArray(team, content.team || company.team || defaults.team);
     replaceObject(profileSettings, { ...defaults.profile, ...(content.profile || {}) });
   } catch (err) {
     console.warn("[content] Could not apply live content, using built-in data.", err);
@@ -86,7 +88,8 @@ export async function fetchLiveContent() {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(`${API_URL}/api/content`, { signal: controller.signal });
+    // Always revalidate so admin changes show on the next page load.
+    const res = await fetch(`${API_URL}/api/content`, { signal: controller.signal, cache: "no-cache" });
     if (!res.ok) return null;
     const { content } = await res.json();
     const next = JSON.stringify(content || {});

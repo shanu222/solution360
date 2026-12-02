@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Code2, ExternalLink, FileDown, FolderKanban, Globe, Image as ImageIcon, KeyRound, LayoutDashboard, Loader2, LogOut, RotateCcw, Save, Smartphone, Building2, Rocket, Trash2, Copy } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Code2, ExternalLink, FileDown, FolderKanban, Globe, Image as ImageIcon, KeyRound, LayoutDashboard, Loader2, LogOut, RotateCcw, Save, Smartphone, Building2, Rocket, Trash2, Copy, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
@@ -100,14 +100,14 @@ function Login({ onDone }) {
 }
 
 // ---------------- section editor ----------------
-function SectionEditor({ section, stored, onSaved }) {
+function SectionEditor({ section, stored, legacy, onSaved }) {
   const initial = useMemo(() => {
     const base = clone(defaults[section.key]);
     const saved = clone(stored?.data);
     // Object sections: keep built-in fields that were added after this section was last saved.
     if (section.kind === "object" && saved && typeof saved === "object" && !Array.isArray(saved)) return { ...base, ...saved };
-    return saved ?? base;
-  }, [stored, section.key, section.kind]);
+    return saved ?? clone(legacy) ?? base;
+  }, [stored, legacy, section.key, section.kind]);
   const [draft, setDraft] = useState(initial);
   const [json, setJson] = useState(false);
   const [jsonText, setJsonText] = useState("");
@@ -117,7 +117,6 @@ function SectionEditor({ section, stored, onSaved }) {
   useEffect(() => {
     setDraft(clone(initial));
     setJson(false);
-    setMsg(null);
   }, [initial]);
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
@@ -306,7 +305,7 @@ function Overview({ stored, onOpen }) {
     "Mobile apps": (stored.mobileApps?.data || defaults.mobileApps).length,
     "Web platforms": (stored.webPlatforms?.data || defaults.webPlatforms).length,
     "Portfolio products": (stored.portfolioDomains?.data || defaults.portfolioDomains).reduce((n, d) => n + (d.applications?.length || 0), 0),
-    "Edited sections": Object.keys(stored).length,
+    "Team members": (stored.team?.data || stored.company?.data?.team || defaults.team).length,
   };
   const download = async () => {
     setBusy(true);
@@ -334,6 +333,7 @@ function Overview({ stored, onOpen }) {
           {busy ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} />} Preview company profile PDF
         </button>
         <button type="button" onClick={() => onOpen("mobileApps")} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm"><Smartphone size={15} /> Add or edit an app</button>
+        <button type="button" onClick={() => onOpen("team")} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm"><Users size={15} /> Manage team</button>
         <button type="button" onClick={() => onOpen("portfolioDomains")} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm"><FolderKanban size={15} /> Add a portfolio product</button>
       </div>
       <h2 className="mb-3 mt-8 text-sm font-bold uppercase tracking-wide text-slate-500">Recent activity</h2>
@@ -351,7 +351,7 @@ function Overview({ stored, onOpen }) {
 }
 
 // ---------------- shell ----------------
-const ICONS = { mobileApps: Smartphone, webPlatforms: Globe, portfolioDomains: FolderKanban, comingSoonProducts: Rocket, company: Building2, profile: FileDown };
+const ICONS = { mobileApps: Smartphone, webPlatforms: Globe, portfolioDomains: FolderKanban, comingSoonProducts: Rocket, team: Users, company: Building2, profile: FileDown };
 
 export default function Admin() {
   useDocumentMeta("Admin | Resilience Technologies Labs", "RTL website administration");
@@ -431,7 +431,7 @@ export default function Admin() {
         <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
           {loadErr && <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{loadErr}</div>}
           {tab === "overview" && <Overview stored={stored} onOpen={setTab} />}
-          {section && <SectionEditor key={section.key} section={section} stored={stored[section.key]} onSaved={load} />}
+          {section && <SectionEditor key={section.key} section={section} stored={stored[section.key]} legacy={section.key === "team" ? stored.company?.data?.team : undefined} onSaved={load} />}
           {tab === "media" && <MediaLibrary />}
           {tab === "account" && <Account email={email} />}
         </main>
