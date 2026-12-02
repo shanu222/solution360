@@ -6,21 +6,25 @@ import ClosingCTA from "./ClosingCTA";
 import { CountUp, Magnetic, Reveal, ScrollHighlight, easeOut } from "./motion/primitives";
 import PageHeader from "./PageHeader";
 import ProfileDownloadButton from "./ProfileDownloadButton";
+import { getCompanyStats } from "../content/stats";
 import TeamSection from "./TeamSection";
 
 const impactTags = ["SDG 7, Clean energy", "SDG 9, Infrastructure", "SDG 11, Sustainable cities", "SDG 13, Climate action"];
 
-const tractionItems = [
-  "Multi-domain platforms across climate, energy, infrastructure and mobility",
-  "Real-world use-case deployments",
-  "Scalable architecture ready for institutional adoption",
-];
 
 const corporateTrustBadges = ["SECP registered", "Incorporated in Pakistan", "Limited by shares", "AI and infrastructure technology company"];
 
 const sectionLabel = "text-sm text-slate-500 dark:text-slate-400";
 
 function AboutSection() {
+  // Calculated from the live product data so these numbers never go out of date.
+  const stats = getCompanyStats();
+  const tractionItems = [
+    stats.androidPublished > 0 && `${stats.androidPublished} app${stats.androidPublished === 1 ? "" : "s"} published on Google Play${stats.androidTesting ? `, ${stats.androidTesting} more in testing` : ""}`,
+    stats.webPlatforms > 0 && `${stats.webPlatforms} web platform${stats.webPlatforms === 1 ? "" : "s"} live in the browser`,
+    stats.iosApps > 0 && `${stats.iosApps} app${stats.iosApps === 1 ? "" : "s"} on the Apple App Store`,
+    stats.areas.length > 0 && `Products across ${stats.areas.map((a) => a.name).join(", ")}`,
+  ].filter(Boolean);
   return (
     <section id="about" className="scroll-mt-24 space-y-24 sm:space-y-32">
       <PageHeader
@@ -113,9 +117,9 @@ function AboutSection() {
           <Reveal>
             <h2 className={sectionLabel}>What we have built so far</h2>
             <p className="mt-4 text-[clamp(64px,9vw,120px)] font-semibold leading-none tracking-[-0.05em] text-slate-900 dark:text-white">
-              <CountUp value={8} suffix="+" />
+              <CountUp value={stats.liveProducts} />
             </p>
-            <p className="mt-2 text-lg text-slate-600 dark:text-slate-300">live applications</p>
+            <p className="mt-2 text-lg text-slate-600 dark:text-slate-300">live products</p>
             <ul className="mt-8 space-y-3 border-t border-slate-900/10 pt-6 text-[15.5px] text-slate-700 dark:border-white/10 dark:text-slate-200">
               {tractionItems.map((item) => (
                 <li key={item} className="flex gap-3">
