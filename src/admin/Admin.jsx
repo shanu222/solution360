@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Code2, ExternalLink, FileDown, FolderKanban, Globe, Image as ImageIcon, KeyRound, LayoutDashboard, Loader2, LogOut, RotateCcw, Save, Smartphone, Building2, Rocket, Trash2, Copy, Users, Clapperboard } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Code2, ExternalLink, FileDown, FolderKanban, Globe, Image as ImageIcon, KeyRound, LayoutDashboard, Loader2, LogOut, RotateCcw, Save, Smartphone, Building2, Rocket, Trash2, Copy, Users, Clapperboard, Presentation } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
@@ -319,11 +319,12 @@ function Overview({ stored, onOpen }) {
     "Portfolio products": (stored.portfolioDomains?.data || defaults.portfolioDomains).reduce((n, d) => n + (d.applications?.length || 0), 0),
     "Team members": (stored.team?.data || stored.company?.data?.team || defaults.team).length,
   };
-  const download = async (format) => {
-    setBusy(format);
+  const download = async (format, kind = "profile") => {
+    setBusy(`${kind}-${format}`);
     try {
-      const { generateCompanyProfile } = await import("../profile/generateProfile");
-      await generateCompanyProfile({ format });
+      const mod = await import("../profile/generateProfile");
+      if (kind === "pitch") await mod.generatePitchDeck({ format });
+      else await mod.generateCompanyProfile({ format });
     } finally {
       setBusy(false);
     }
@@ -342,12 +343,18 @@ function Overview({ stored, onOpen }) {
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
         <button type="button" onClick={() => download("pdf")} disabled={Boolean(busy)} className="inline-flex items-center gap-2 rounded-lg bg-[#0b2545] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-          {busy === "pdf" ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} />} Company profile (PDF)
+          {busy === "profile-pdf" ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} />} Company profile (PDF)
         </button>
         <button type="button" onClick={() => download("pptx")} disabled={Boolean(busy)} className="inline-flex items-center gap-2 rounded-lg bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-          {busy === "pptx" ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} />} Company profile (PowerPoint)
+          {busy === "profile-pptx" ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} />} Company profile (PowerPoint)
         </button>
         <button type="button" onClick={() => onOpen("mobileApps")} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm"><Smartphone size={15} /> Add or edit an app</button>
+        <button type="button" onClick={() => download("pdf", "pitch")} disabled={Boolean(busy)} className="inline-flex items-center gap-2 rounded-lg bg-[#0b2545] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          {busy === "pitch-pdf" ? <Loader2 size={15} className="animate-spin" /> : <Presentation size={15} />} Investor deck (PDF)
+        </button>
+        <button type="button" onClick={() => download("pptx", "pitch")} disabled={Boolean(busy)} className="inline-flex items-center gap-2 rounded-lg bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          {busy === "pitch-pptx" ? <Loader2 size={15} className="animate-spin" /> : <Presentation size={15} />} Investor deck (PowerPoint)
+        </button>
         <button type="button" onClick={() => onOpen("team")} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm"><Users size={15} /> Manage team</button>
         <button type="button" onClick={() => onOpen("portfolioDomains")} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm"><FolderKanban size={15} /> Add a portfolio product</button>
       </div>
@@ -366,7 +373,7 @@ function Overview({ stored, onOpen }) {
 }
 
 // ---------------- shell ----------------
-const ICONS = { mobileApps: Smartphone, webPlatforms: Globe, portfolioDomains: FolderKanban, comingSoonProducts: Rocket, team: Users, videos: Clapperboard, company: Building2, profile: FileDown };
+const ICONS = { mobileApps: Smartphone, webPlatforms: Globe, portfolioDomains: FolderKanban, comingSoonProducts: Rocket, team: Users, videos: Clapperboard, pitch: Presentation, company: Building2, profile: FileDown };
 
 export default function Admin() {
   useDocumentMeta("Admin | Resilience Technologies Labs", "RTL website administration");

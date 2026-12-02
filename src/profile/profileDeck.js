@@ -13,8 +13,8 @@ import { groupTeam } from "../components/TeamSection";
 
 export const W = 13.333;
 export const H = 7.5;
-const MX = 0.65; // side margin
-const CW = W - MX * 2;
+export const MX = 0.65; // side margin
+export const CW = W - MX * 2;
 
 export const C = {
   navy: "0C2340",
@@ -30,22 +30,22 @@ export const C = {
   paleOnNavy: "B9CCE3",
 };
 
-const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-const hostOf = (url) => {
+export const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+export const hostOf = (url) => {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
   } catch {
     return String(url || "");
   }
 };
-const initials = (name) =>
+export const initials = (name) =>
   String(name || "?")
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0].toUpperCase())
     .join("");
-const clip = (s, n) => {
+export const clip = (s, n) => {
   const t = String(s || "").trim();
   return t.length > n ? `${t.slice(0, n - 1).replace(/\s+\S*$/, "")}…` : t;
 };
@@ -69,7 +69,7 @@ async function decode(src) {
 }
 
 /** Returns an image element sized for its box: "cover" crops to fill, "contain" fits inside. */
-async function img(src, x, y, w, h, { fit = "contain", png = false, maxPx = 1400 } = {}) {
+export async function img(src, x, y, w, h, { fit = "contain", png = false, maxPx = 1400 } = {}) {
   const bmp = await decode(src);
   if (!bmp) return null;
   const boxR = w / h;
@@ -111,13 +111,13 @@ async function img(src, x, y, w, h, { fit = "contain", png = false, maxPx = 1400
 }
 
 // ---------------- element helpers ----------------
-const rect = (x, y, w, h, fill, line) => ({ type: "rect", x, y, w, h, fill, line });
-const circle = (x, y, d, fill) => ({ type: "circle", x, y, w: d, h: d, fill });
-const line = (x1, y1, x2, y2, color = C.rule, width = 0.75) => ({ type: "line", x: x1, y: y1, x2, y2, color, width });
-const text = (s, x, y, w, h, o = {}) => ({ type: "text", text: String(s ?? ""), x, y, w, h, size: 11, color: C.ink, bold: false, italic: false, align: "left", lh: 1.25, ...o });
+export const rect = (x, y, w, h, fill, line) => ({ type: "rect", x, y, w, h, fill, line });
+export const circle = (x, y, d, fill) => ({ type: "circle", x, y, w: d, h: d, fill });
+export const line = (x1, y1, x2, y2, color = C.rule, width = 0.75) => ({ type: "line", x: x1, y: y1, x2, y2, color, width });
+export const text = (s, x, y, w, h, o = {}) => ({ type: "text", text: String(s ?? ""), x, y, w, h, size: 11, color: C.ink, bold: false, italic: false, align: "left", lh: 1.25, ...o });
 
 // ---------------- page templates ----------------
-function contentPage(pages, sectionNo, sectionTitle, title, lead) {
+export function contentPage(pages, sectionNo, sectionTitle, title, lead) {
   const page = { section: sectionTitle, els: [] };
   const e = page.els;
   e.push(rect(0, 0, W, H, C.white));
@@ -130,14 +130,14 @@ function contentPage(pages, sectionNo, sectionTitle, title, lead) {
   return page;
 }
 
-function footer(page, n, year) {
+export function footer(page, n, year, label = "Company Profile") {
   const e = page.els;
   e.push(line(MX, H - 0.48, W - MX, H - 0.48));
-  e.push(text(`Resilience Technologies Labs  ·  Company Profile ${year}`, MX, H - 0.4, 7, 0.25, { size: 8.5, color: C.muted }));
+  e.push(text(`Resilience Technologies Labs  ·  ${label} ${year}`, MX, H - 0.4, 7, 0.25, { size: 8.5, color: C.muted }));
   e.push(text(String(n), W - MX - 1, H - 0.4, 1, 0.25, { size: 8.5, color: C.muted, align: "right" }));
 }
 
-function tableEls(x, y, cols, rows, { head, rowH = 0.36, size = 10, zebra = true } = {}) {
+export function tableEls(x, y, cols, rows, { head, rowH = 0.36, size = 10, zebra = true } = {}) {
   const els = [];
   const total = cols.reduce((a, b) => a + b, 0);
   let cy = y;
