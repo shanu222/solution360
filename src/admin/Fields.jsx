@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Copy, Film, ImagePlus, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { uploadMedia } from "./api";
+import { prepareImage } from "./prepareImage";
 
 export const inputCls =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20";
@@ -8,7 +9,8 @@ const labelCls = "mb-1 block text-[13px] font-semibold text-slate-700";
 const helpCls = "mt-1 text-xs text-slate-500";
 const btnSm = "inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40";
 
-const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/svg+xml";
+// Any image the browser can read, plus PDF (first page is turned into an image).
+const IMAGE_ACCEPT = "image/*,.heic,.heif,application/pdf,.pdf";
 const VIDEO_ACCEPT = "video/mp4,video/webm,video/quicktime";
 
 function MediaUpload({ onUploaded, accept = IMAGE_ACCEPT, label = "Upload", Icon = ImagePlus }) {
@@ -21,7 +23,8 @@ function MediaUpload({ onUploaded, accept = IMAGE_ACCEPT, label = "Upload", Icon
     setProgress(0);
     setErr("");
     try {
-      const res = await uploadMedia(file, setProgress);
+      const ready = accept === IMAGE_ACCEPT ? await prepareImage(file) : file;
+      const res = await uploadMedia(ready, setProgress);
       onUploaded(res.url);
     } catch (ex) {
       setErr(ex.message);
@@ -173,7 +176,7 @@ export function Field({ field, value, onChange }) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <Thumb src={value} />
-        <input className={`${inputCls} min-w-[220px] flex-1`} value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder="/apps/my-app/icon.webp or https://…" />
+        <input className={`${inputCls} min-w-[220px] flex-1`} value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder="Upload a file, or paste an image link" />
         <ImageUpload onUploaded={onChange} />
         {value && <button type="button" className={btnSm} onClick={() => onChange(null)}><X size={13} /> Clear</button>}
       </div>
