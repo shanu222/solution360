@@ -37,6 +37,12 @@ export function readUrl(key) {
   return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 6 * 3600 });
 }
 
+/** Reads an object (used to serve images through the API so they work in canvas/PDF exports). */
+export async function getObject(key) {
+  const out = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+  return Buffer.from(await out.Body.transformToByteArray());
+}
+
 export function removeObject(key) {
   return client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
 }
