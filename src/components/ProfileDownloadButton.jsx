@@ -7,7 +7,6 @@ import { useState } from "react";
  */
 function ProfileDownloadButton({ className = "" }) {
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
   const onClick = async () => {
@@ -16,13 +15,12 @@ function ProfileDownloadButton({ className = "" }) {
     setError("");
     try {
       const { generateCompanyProfile } = await import("../profile/generateProfile");
-      await generateCompanyProfile(setStatus);
+      await generateCompanyProfile();
     } catch (err) {
       console.error(err);
       setError("The profile could not be generated. Please try again.");
     } finally {
       setBusy(false);
-      setStatus("");
     }
   };
 
@@ -39,9 +37,11 @@ function ProfileDownloadButton({ className = "" }) {
         {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <Download size={17} aria-hidden="true" className="transition-transform duration-500 group-hover:translate-y-0.5" />}
         {busy ? "Preparing PDF…" : "Download profile (PDF)"}
       </button>
-      <p className="min-h-[1.25rem] text-xs text-slate-500 dark:text-slate-400" role="status" aria-live="polite">
-        {error || status}
-      </p>
+      {error && (
+        <p className="text-xs text-red-600 dark:text-red-400" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

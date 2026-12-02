@@ -83,6 +83,21 @@ export const companyFields = [
   },
   { key: "corporateFacts", label: "Corporate facts", type: "list", itemTitle: "label", fields: [{ key: "label", label: "Label", type: "text" }, { key: "value", label: "Value", type: "text" }], template: { label: "New fact", value: "" } },
   { key: "capabilities", label: "Capabilities", type: "tags", help: "One per line. Shown in the scrolling band and the profile." },
+  {
+    key: "team",
+    label: "Team members (shown in the company profile)",
+    type: "list",
+    itemTitle: "name",
+    fields: [
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "role", label: "Role / title", type: "text" },
+      { key: "engagement", label: "Engagement", type: "select", options: [["Full-time", "Full-time"], ["Part-time", "Part-time"], ["Advisor", "Advisor"], ["Consultant", "Consultant"], ["Intern", "Intern"]] },
+      { key: "bio", label: "Short bio", type: "textarea", help: "One or two factual sentences." },
+      { key: "photo", label: "Photo (optional)", type: "image", help: "Square photo works best. Initials are shown if empty." },
+      { key: "linkedin", label: "LinkedIn URL (optional)", type: "url" },
+    ],
+    template: { name: "", role: "", engagement: "Part-time", bio: "", photo: null, linkedin: "" },
+  },
 ];
 
 export const profileFields = [

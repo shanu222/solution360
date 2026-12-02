@@ -7,7 +7,7 @@
  * objects keeps working unchanged. If the API is unreachable, the built-in data is used,
  * so the public site can never break because of the backend.
  */
-import { capabilities, contact, corporateFacts } from "../data/company";
+import { capabilities, contact, corporateFacts, team } from "../data/company";
 import { mobileApps } from "../data/mobileApps";
 import { allDomains, comingSoonProducts, domains, futureDomains } from "../data/portfolio";
 import { webPlatforms } from "../data/webPlatforms";
@@ -24,14 +24,14 @@ export const defaults = {
   portfolioDomains: clone(domains),
   futureDomains: clone(futureDomains),
   comingSoonProducts: clone(comingSoonProducts),
-  company: { contact: clone(contact), corporateFacts: clone(corporateFacts), capabilities: clone(capabilities) },
+  company: { contact: clone(contact), corporateFacts: clone(corporateFacts), capabilities: clone(capabilities), team: clone(team) },
   profile: {
     title: "Company & Product Portfolio",
     tagline: "Engineering AI for climate, infrastructure and national resilience",
     intro:
-      "Resilience Technologies Labs (RTL) is an Islamabad-based AI and technology company. We build platforms that help governments, enterprises, humanitarian organisations and communities see risk earlier and act on it, across disaster resilience, infrastructure intelligence, sustainability, education and digital transformation.",
+      "Resilience Technologies Labs (RTL) is a technology company based in Islamabad, incorporated with the SECP in June 2026. We build software for disaster resilience, infrastructure, water and climate, alongside education, social-impact and everyday consumer products.",
     founderNote:
-      "Every app and platform in this profile has been designed, built and released by our own team, from idea to production on Google Play, the App Store and the web.",
+      "RTL was founded by Shahnawaz, a NUST civil engineer who writes much of the company's software himself. That engineering background shapes how we work: our products start from how infrastructure and people behave in practice, and every app and platform in this profile was designed, developed and published by our own team.",
     contactEmail: "shahnawaz@sustainablesolution360.com",
     website: "www.sustainablesolution360.com",
     includePlannedProducts: false,
@@ -64,6 +64,7 @@ export function applyContent(content) {
     replaceObject(contact, { ...defaults.company.contact, ...(company.contact || {}) });
     replaceArray(corporateFacts, company.corporateFacts || defaults.company.corporateFacts);
     replaceArray(capabilities, company.capabilities || defaults.company.capabilities);
+    replaceArray(team, company.team || defaults.company.team);
     replaceObject(profileSettings, { ...defaults.profile, ...(content.profile || {}) });
   } catch (err) {
     console.warn("[content] Could not apply live content, using built-in data.", err);
