@@ -1,6 +1,8 @@
 import { ExternalLink } from "lucide-react";
 import { team } from "../data/company";
 import { Reveal } from "./motion/primitives";
+import VideoGrid from "./videos/VideoGrid";
+import { publishedVideos } from "./videos/videoUtils";
 
 const GROUP_ORDER = ["Leadership", "Team", "Advisors", "Interns"];
 const GROUP_TITLES = { Leadership: "Leadership", Team: "Team", Advisors: "Advisors", Interns: "Interns" };
@@ -13,9 +15,19 @@ const initials = (name) =>
     .map((w) => w[0].toUpperCase())
     .join("");
 
-/** Groups the visible team members in display order. Exported for the company profile. */
-export function groupTeam(members = team) {
-  const visible = members.filter((m) => m && String(m.name || "").trim() && m.showOnWebsite !== false);
+/**
+ * Where a member appears: "both" (default), "website", "profile" or "hidden".
+ * Older entries used showOnWebsite: false, which means hidden everywhere.
+ */
+export const visibilityOf = (m) => m?.visibility || (m?.showOnWebsite === false ? "hidden" : "both");
+
+/** Groups the members shown in a place ("website" or "profile"), in display order. */
+export function groupTeam(members = team, place = "website") {
+  const visible = members.filter((m) => {
+    if (!m || !String(m.name || "").trim()) return false;
+    const v = visibilityOf(m);
+    return v === "both" || v === place;
+  });
   const groups = new Map();
   visible.forEach((m) => {
     const g = GROUP_ORDER.includes(m.group) ? m.group : "Team";
@@ -62,8 +74,9 @@ function MemberCard({ m, compact }) {
 }
 
 function TeamSection() {
-  const groups = groupTeam();
-  if (!groups.length) return null;
+  const groups = groupTeam(team, "website");
+  const teamVideos = publishedVideos().filter((v) => v.category === "Team");
+  if (!groups.length && !teamVideos.length) return null;
   return (
     <div id="team" className="scroll-mt-28 px-5 sm:px-6">
       <div className="mx-auto w-full max-w-7xl">
@@ -87,6 +100,12 @@ function TeamSection() {
             </section>
           ))}
         </div>
+        {teamVideos.length > 0 && (
+          <div className="mt-14">
+            <h3 className="mb-6 text-sm text-slate-500 dark:text-slate-400">Meet the team</h3>
+            <VideoGrid items={teamVideos} />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import ClosingCTA from "../components/ClosingCTA";
 import Hero from "../components/Hero";
 import MobileAppsShowcase from "../components/MobileAppsShowcase";
+import FeaturedVideos from "../components/videos/FeaturedVideos";
 import { Marquee, Reveal, ScrollHighlight, easeOut, useSpotlight } from "../components/motion/primitives";
 import { capabilities, processSteps, useCases } from "../data/company";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
@@ -111,6 +112,8 @@ function Home() {
       </section>
 
       <MobileAppsShowcase />
+
+      <FeaturedVideos />
 
       {/* Use cases */}
       <section className="px-5 sm:px-6">

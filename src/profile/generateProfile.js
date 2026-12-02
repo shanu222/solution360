@@ -90,7 +90,7 @@ export async function generateCompanyProfile() {
     .filter((d) => d.applications.length);
   const allLive = liveDomains.flatMap((d) => d.applications);
   const webCount = new Set(allLive.filter((a) => getDeployments(a).web).map((a) => norm(a.name))).size;
-  const teamGroups = groupTeam(team);
+  const teamGroups = groupTeam(team, "profile");
   const people = teamGroups.filter((g) => g.group !== "Interns").flatMap((g) => g.members);
   const interns = teamGroups.find((g) => g.group === "Interns")?.members || [];
 

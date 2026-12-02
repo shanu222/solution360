@@ -11,6 +11,7 @@ import { capabilities, contact, corporateFacts, team } from "../data/company";
 import { mobileApps } from "../data/mobileApps";
 import { allDomains, comingSoonProducts, domains, futureDomains } from "../data/portfolio";
 import { webPlatforms } from "../data/webPlatforms";
+import { videos } from "../data/videos";
 
 export const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const CACHE_KEY = "rtl-live-content-v1";
@@ -26,6 +27,7 @@ export const defaults = {
   comingSoonProducts: clone(comingSoonProducts),
   company: { contact: clone(contact), corporateFacts: clone(corporateFacts), capabilities: clone(capabilities) },
   team: clone(team),
+  videos: clone(videos),
   profile: {
     title: "Company & Product Portfolio",
     tagline: "Engineering AI for climate, infrastructure and national resilience",
@@ -67,6 +69,7 @@ export function applyContent(content) {
     replaceArray(capabilities, company.capabilities || defaults.company.capabilities);
     // Team has its own section; older saves kept it inside "company".
     replaceArray(team, content.team || company.team || defaults.team);
+    replaceArray(videos, content.videos || defaults.videos);
     replaceObject(profileSettings, { ...defaults.profile, ...(content.profile || {}) });
   } catch (err) {
     console.warn("[content] Could not apply live content, using built-in data.", err);

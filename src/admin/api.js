@@ -46,3 +46,32 @@ export async function api(path, { method = "GET", body, form } = {}) {
 }
 
 export const apiConfigured = Boolean(API_URL);
+
+/** Uploads an image or video with progress (0–100). Resolves with { id, url }. */
+export function uploadMedia(file, onProgress = () => {}) {
+  return new Promise((resolve, reject) => {
+    if (!API_URL) return reject(new ApiError("The admin API is not configured.", 0));
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API_URL}/api/admin/media`);
+    const token = getToken();
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      let data = {};
+      try {
+        data = JSON.parse(xhr.responseText || "{}");
+      } catch {
+        /* ignore */
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+      else {
+        if (xhr.status === 401) setToken(null);
+        reject(new ApiError(data.error || `Upload failed (${xhr.status})`, xhr.status));
+      }
+    };
+    xhr.onerror = () => reject(new ApiError("Upload failed. Check your connection and try again.", 0));
+    const form = new FormData();
+    form.append("file", file);
+    xhr.send(form);
+  });
+}

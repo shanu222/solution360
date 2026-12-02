@@ -81,7 +81,7 @@ export const team = [
     bio: "Civil engineer (B.E., NUST, 2022) with three years as a structural engineer in construction. Leads RTL's product strategy, engineering and AI development, and builds most of the company's software himself.",
     photo: null,
     linkedin: "https://www.linkedin.com/in/shahnawaz-2b9025130",
-    showOnWebsite: true,
+    visibility: "both",
   },
   {
     name: "Touqeer",
@@ -91,7 +91,7 @@ export const team = [
     bio: "Provides structural and infrastructure engineering input for RTL's resilience products, including bridge, building and railway-safety work.",
     photo: null,
     linkedin: "",
-    showOnWebsite: true,
+    visibility: "both",
   },
   {
     name: "Asma Tariq",
@@ -101,7 +101,7 @@ export const team = [
     bio: "Supports research and documentation, and handles user and partner enquiries for the She360 platform.",
     photo: null,
     linkedin: "",
-    showOnWebsite: true,
+    visibility: "both",
   },
   {
     name: "Amina Tariq",
@@ -111,7 +111,7 @@ export const team = [
     bio: "Supports research, data collection and documentation for RTL's products and proposals.",
     photo: null,
     linkedin: "",
-    showOnWebsite: true,
+    visibility: "both",
   },
   {
     name: "Maryam Batool",
@@ -121,6 +121,6 @@ export const team = [
     bio: "Manages RTL's social media presence and the content calendars for its products.",
     photo: null,
     linkedin: "",
-    showOnWebsite: true,
+    visibility: "both",
   },
 ];

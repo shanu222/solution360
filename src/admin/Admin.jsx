@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Code2, ExternalLink, FileDown, FolderKanban, Globe, Image as ImageIcon, KeyRound, LayoutDashboard, Loader2, LogOut, RotateCcw, Save, Smartphone, Building2, Rocket, Trash2, Copy, Users } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Code2, ExternalLink, FileDown, FolderKanban, Globe, Image as ImageIcon, KeyRound, LayoutDashboard, Loader2, LogOut, RotateCcw, Save, Smartphone, Building2, Rocket, Trash2, Copy, Users, Clapperboard } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
@@ -25,11 +25,11 @@ function normalize(value, fields) {
       else if (f.key === "links") out[f.key] = {};
       else delete out[f.key];
     }
-    if ((f.type === "image" || f.type === "url" || f.type === "text" || f.type === "textarea") && typeof v === "string") out[f.key] = v.trim();
+    if (["image", "url", "text", "textarea", "video", "suggest"].includes(f.type) && typeof v === "string") out[f.key] = v.trim();
     if (f.type === "list") out[f.key] = normalize(Array.isArray(v) ? v : [], f.fields);
     if (f.type === "object") out[f.key] = normalize(v || {}, f.fields);
   }
-  if (fields?.some((f) => f.key === "id") && !out.id) out.id = slugify(out.name || out.label) || `item-${Date.now()}`;
+  if (fields?.some((f) => f.key === "id") && !out.id) out.id = slugify(out.name || out.title || out.label) || `item-${Date.now()}`;
   if (fields?.some((f) => f.key === "slug") && !out.slug) out.slug = slugify(out.name);
   return out;
 }
@@ -106,7 +106,12 @@ function SectionEditor({ section, stored, legacy, onSaved }) {
     const saved = clone(stored?.data);
     // Object sections: keep built-in fields that were added after this section was last saved.
     if (section.kind === "object" && saved && typeof saved === "object" && !Array.isArray(saved)) return { ...base, ...saved };
-    return saved ?? clone(legacy) ?? base;
+    const value = saved ?? clone(legacy) ?? base;
+    // Team: show the visibility choice for entries saved before it existed.
+    if (section.key === "team" && Array.isArray(value)) {
+      return value.map(({ showOnWebsite, ...m }) => ({ ...m, visibility: m.visibility || (showOnWebsite === false ? "hidden" : "both") }));
+    }
+    return value;
   }, [stored, legacy, section.key, section.kind]);
   const [draft, setDraft] = useState(initial);
   const [json, setJson] = useState(false);
@@ -235,18 +240,18 @@ function MediaLibrary() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Media library</h1>
-          <p className="text-xs text-slate-500">Images up to 5 MB. Copy a link and paste it into any image field.</p>
+          <p className="text-xs text-slate-500">Images up to 5 MB, videos up to 60 MB. Copy a link and paste it into any image or video field.</p>
         </div>
         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0b2545] px-4 py-2 text-sm font-semibold text-white">
-          {busy ? <Loader2 size={15} className="animate-spin" /> : <ImageIcon size={15} />} Upload images
-          <input type="file" multiple accept="image/*" className="hidden" onChange={upload} />
+          {busy ? <Loader2 size={15} className="animate-spin" /> : <ImageIcon size={15} />} Upload images or videos
+          <input type="file" multiple accept="image/*,video/mp4,video/webm,video/quicktime" className="hidden" onChange={upload} />
         </label>
       </div>
       {err && <p className="mb-4 text-sm text-red-600">{err}</p>}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {items.map((m) => (
           <div key={m.id} className="rounded-xl border border-slate-200 bg-white p-2">
-            <img src={m.url} alt={m.filename} className="h-28 w-full rounded object-contain bg-slate-50" loading="lazy" />
+            {m.mime?.startsWith("video/") ? <video src={`${m.url}#t=0.5`} preload="metadata" muted className="h-28 w-full rounded bg-black object-contain" /> : <img src={m.url} alt={m.filename} className="h-28 w-full rounded object-contain bg-slate-50" loading="lazy" />}
             <p className="mt-1 truncate text-xs text-slate-600" title={m.filename}>{m.filename}</p>
             <div className="mt-1 flex gap-1">
               <button type="button" className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-slate-300 px-2 py-1 text-xs" onClick={() => navigator.clipboard?.writeText(m.url)}><Copy size={12} /> Copy link</button>
@@ -351,7 +356,7 @@ function Overview({ stored, onOpen }) {
 }
 
 // ---------------- shell ----------------
-const ICONS = { mobileApps: Smartphone, webPlatforms: Globe, portfolioDomains: FolderKanban, comingSoonProducts: Rocket, team: Users, company: Building2, profile: FileDown };
+const ICONS = { mobileApps: Smartphone, webPlatforms: Globe, portfolioDomains: FolderKanban, comingSoonProducts: Rocket, team: Users, videos: Clapperboard, company: Building2, profile: FileDown };
 
 export default function Admin() {
   useDocumentMeta("Admin | Resilience Technologies Labs", "RTL website administration");
