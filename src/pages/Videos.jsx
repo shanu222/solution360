@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { Navigate } from "react-router-dom";
+import { useContentReady } from "../content/ContentProvider";
 import ClosingCTA from "../components/ClosingCTA";
 import PageHeader from "../components/PageHeader";
 import { Reveal } from "../components/motion/primitives";
@@ -20,6 +22,10 @@ function Videos() {
   const [filter, setFilter] = useState("All");
   const [playing, setPlaying] = useState(null);
   const rest = all.filter((v) => v !== featured && (filter === "All" || v.category === filter));
+  const ready = useContentReady();
+
+  // No published videos: the page does not exist. Wait for the admin content before deciding.
+  if (!all.length) return ready ? <Navigate to="/" replace /> : <div className="min-h-[60vh]" />;
 
   return (
     <section className="space-y-16 sm:space-y-24">
@@ -30,9 +36,7 @@ function Videos() {
       />
       <div className="px-5 sm:px-6">
         <div className="mx-auto w-full max-w-7xl">
-          {!all.length ? (
-            <p className="text-[15.5px] text-slate-600 dark:text-slate-300">New videos will be published here soon.</p>
-          ) : (
+          {(
             <>
               {featured && filter === "All" && (
                 <Reveal className="mb-16">
